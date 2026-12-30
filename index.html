@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night-Shift Operating System v11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12141c; --panel:#1a1d29; --panel2:#212536; --line:#2e3247;
+  --text:#e8e9f0; --dim:#8b90a8;
+  --gold:#f0b95c; --prep:#7aa2f7; --fit:#73c991; --care:#e8a0bf;
+  --work:#565b73; --rest:#9d8cff; --drink:#6dd3ce; --ankle:#ff9e64;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5}
+header{padding:20px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.htext{flex:1}
+.brand{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+h1{font-size:22px;font-weight:700;margin-top:4px}
+h1 span{color:var(--dim);font-weight:400}
+.sub{font-size:12px;color:var(--dim);margin-top:2px}
+#menuBtn{background:var(--panel2);border:1px solid var(--line);color:var(--gold);border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+
+.phasebar{display:flex;gap:6px;padding:12px 16px 2px;overflow-x:auto}
+.phasebar .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);align-self:center;flex-shrink:0;margin-right:2px}
+.pchip{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.pchip.active{border-color:var(--drink);color:var(--drink);background:var(--panel2)}
+
+.weeknav{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+.weeknav button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
+.weeklabel{flex:1;text-align:center}
+.weeklabel .wk{font-weight:700;font-size:15px}
+.weeklabel .ph{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);display:inline-block;margin-top:3px}
+.ph.p0{color:#ff9e64;border-color:#ff9e6455}.ph.p1{color:var(--fit);border-color:#73c99155}
+.ph.p2{color:var(--prep);border-color:#7aa2f755}.ph.p3{color:var(--rest);border-color:#9d8cff55}
+
+.daytabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+.daytab{flex:1;min-width:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;color:var(--dim)}
+.daytab .d{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase}
+.daytab .n{font-size:15px;font-weight:700;color:var(--text)}
+.daytab .s{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--gold)}
+.daytab.active{background:var(--panel2);border-color:var(--gold)}
+.daytab.active .n,.daytab.active .d{color:var(--gold)}
+
+.daynote{margin:4px 16px 10px;padding:10px 12px;background:var(--panel);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:13px;color:var(--dim)}
+.daynote b{color:var(--text)}
+
+.timeline{padding:0 16px 40px}
+.slot{display:flex;gap:12px;margin-bottom:8px}
+.slot .time{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);width:64px;flex-shrink:0;padding-top:14px;text-align:right}
+.card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-left-width:4px}
+.card.prep{border-left-color:var(--prep)}.card.fit{border-left-color:var(--fit)}
+.card.care{border-left-color:var(--care)}.card.work{border-left-color:var(--work)}
+.card.meal{border-left-color:var(--gold)}.card.rest{border-left-color:var(--rest)}
+.card.drink{border-left-color:var(--drink)}.card.ankle{border-left-color:var(--ankle)}
+.card summary{list-style:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card summary::-webkit-details-marker{display:none}
+.card .t{font-weight:500;font-size:14px}
+.card .tag{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex-shrink:0}
+.card .chev{color:var(--dim);transition:transform .18s;flex-shrink:0}
+.card[open] .chev{transform:rotate(90deg)}
+.detail{padding:0 14px 14px;font-size:13px;color:var(--dim);border-top:1px dashed var(--line)}
+.detail ol,.detail ul{padding-left:18px;margin-top:8px}
+.detail li{margin-bottom:5px}
+.detail b{color:var(--text);font-weight:500}
+.detail .why{margin-top:10px;padding:8px 10px;background:var(--panel2);border-radius:8px;font-size:12px}
+.detail .why::before{content:"why · ";font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.detail .alt{margin-top:10px;padding:8px 10px;background:var(--panel2);border-radius:8px;font-size:12px}
+.detail .alt::before{content:"swap options · ";font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--drink)}
+.macro{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);margin-top:8px}
+
+/* NEW v5: status bar style */
+.statusbar{margin:8px 16px;padding:9px 12px;border:1px solid var(--line,#2a2f3a);border-radius:10px;font-size:12px;line-height:1.5;color:var(--dim)}
+.statusbar b{color:var(--text)} .statusbar a{color:var(--drink);text-decoration:none;font-weight:600}
+/* ---- Reference drawer ---- */
+#drawer{position:fixed;inset:0;background:var(--ink);z-index:50;display:none;flex-direction:column}
+#drawer.open{display:flex}
+.dhead{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line)}
+.dhead h2{font-size:16px;flex:1}
+#closeD{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer}
+.dtabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.dtab{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer;white-space:nowrap}
+.dtab.active{border-color:var(--gold);color:var(--gold);background:var(--panel2)}
+#dcontent{flex:1;overflow-y:auto;padding:16px;font-size:13px;color:var(--dim);max-width:720px;margin:0 auto;width:100%}
+#dcontent h3{color:var(--text);font-size:15px;margin:18px 0 6px}
+#dcontent h4{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 4px}
+#dcontent ul,#dcontent ol{padding-left:18px;margin:6px 0}
+#dcontent li{margin-bottom:4px}
+#dcontent b{color:var(--text)}
+#dcontent table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+#dcontent th,#dcontent td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#dcontent th{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.srcnote{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--drink);margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.card .chev{transition:none}}
+@media(min-width:760px){.timeline{max-width:680px;margin:0 auto}.daytabs,.weeknav,.phasebar{max-width:712px;margin:0 auto}.daynote{max-width:680px;margin:4px auto 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="htext">
+    <div class="brand" id="brandVer">optimized.chaos · operating system v11</div>
+    <h1>My Week <span>· 5 PM–2 AM shift · IST</span></h1>
+    <div class="sub">Integrated: meals · lifestyle · workouts · ankle mobility · skincare · hair · study</div>
+  </div>
+  <button id="menuBtn">☰ Plans</button>
+</header>
+
+<div class="phasebar"><span class="lbl">Cycle</span>
+  <button class="pchip" data-p="mens">Menstruation</button>
+  <button class="pchip active" data-p="foll">Follicular</button>
+  <button class="pchip" data-p="ovul">Ovulation</button>
+  <button class="pchip" data-p="lute">Luteal</button>
+</div>
+
+<!-- NEW v5: status bar driven by Dec 2026 records -->
+
+<div class="weeknav">
+  <button id="prevW" aria-label="Previous week">◀</button>
+  <div class="weeklabel"><div class="wk" id="wkLabel"></div><div class="ph" id="phLabel"></div></div>
+  <button id="nextW" aria-label="Next week">▶</button>
+</div>
+
+<div class="daytabs" id="dayTabs"></div>
+<div class="daynote" id="dayNote"></div>
+<div class="timeline" id="tl"></div>
+
+<!-- Reference drawer -->
+<div id="drawer">
+  <div class="dhead"><h2>📚 Original Plans (reference)</h2><button id="closeD">✕ Close</button></div>
+  <div class="dtabs" id="dtabs"></div>
+  <div id="dcontent"></div>
+</div>
+
+<script>
+/* ============ 3-MONTH MEAL PLAN (91 days, Day 1 = Aug 17 2026) ============ */
+/* Dish content (breakfast/lunch/dinner/pre-workout/snack base) parsed verbatim from
+   the uploaded 3-month meal plan — 91 unique combos, no repeat within a month.
+   Morning drink, seed cycling, and fruit-of-the-day are CYCLE-SYNCED, not baked into this
+   data — they're computed live from the phase chip (mens/foll/ovul/lute), same as the
+   rest of the schedule, per the plan's own rules:
+     · Drink: mens days = Ajwain+ginger fixed. Luteal days where (planDay%3===0) = Ashwagandha.
+       All other days = 6-pool rotation by planDay%6 (position advances daily regardless of
+       phase, so it "doesn't reset each cycle" exactly as the source plan specifies).
+     · Seed cycling: {mens,foll,ovul} = flax+pumpkin · {luteal} = sesame+sunflower.
+     · Fruit: mens = guava fixed. Otherwise a 6-fruit pool rotates weekly by
+       floor((planDay-1)/7)%6, so it changes weekly not daily, matching the source plan. */
+const MEAL91 = [{"day":1,"eggs":"2","prework":"Half cup overnight oats (almond milk) + 1 boiled egg","breakfast":"Ragi dosa ×2 + coconut chutney 2 tbsp + 1 scrambled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + broccoli stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-tomato salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":2,"eggs":"3","prework":null,"breakfast":"Pesarattu ×2 + ginger chutney 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + toor dal (pappu) ½ c + cabbage stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + toor dal (pappu) ½ c (from lunch batch) + carrot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":3,"eggs":"2","prework":"1–2 ragi-sesame-jaggery ladoos","breakfast":"Ragi oats bowl: ½ c oats + 1 tbsp ragi powder + 1 tbsp sesame (almond milk) + 1 scrambled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":4,"eggs":"3","prework":null,"breakfast":"Ragi idli ×3 + sambar ½ c + coconut chutney 1 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + palak dal ½ c + bhindi fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + palak dal ½ c (from lunch batch) + beetroot-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":5,"eggs":"2","prework":"Ragi porridge ½ cup (almond milk)","breakfast":"Overnight oats (almond milk) + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + onion-tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":6,"eggs":"3","prework":null,"breakfast":"Vegetable oats bowl (almond milk) + 1-egg bhurji","lunch":"Vegetable biryani (basmati rice) ¾ c + gongura pappu (light oil) ½ c + carrot-beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + gongura pappu (light oil) ½ c (from lunch batch) + mixed sprouts salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":7,"eggs":"2","prework":null,"breakfast":"Jowar dosa ×2 + tomato chutney 2 tbsp + 1-egg omelette","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + brinjal curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":8,"eggs":"3","prework":"Sprouted moong 2 tbsp + lemon squeeze","breakfast":"Adai (mixed-lentil dosa) ×2 + avial side + 1 boiled egg","lunch":"Brown rice ¾ c + moong dal ½ c + capsicum stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + moong dal ½ c (from lunch batch) + beetroot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":9,"eggs":"2","prework":null,"breakfast":"Moong dal chilla ×2 + mint-coriander chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + cluster beans stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":10,"eggs":"3","prework":"Roasted chana 2 tbsp + 4 soaked almonds","breakfast":"Ragi idli ×3 + drumstick sambar ½ c + coconut chutney 1 tbsp + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + chana dal tadka ½ c + drumstick curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal tadka ½ c (from lunch batch) + onion-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":11,"eggs":"2","prework":null,"breakfast":"Uttapam (onion-tomato, ragi batter) ×1 + sambar ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + raw banana curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":12,"eggs":"3","prework":"½ cup ragi oats (almond milk) + 1 boiled egg","breakfast":"Set dosa ×2 (fermented batter) + vegetable kurma ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + rajma curry ½ c + ridge gourd stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Jowar roti ×2 + rajma curry ½ c (from lunch batch) + tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":13,"eggs":"2","prework":null,"breakfast":"Egg dosa ×1 (egg cooked into ragi dosa) + coconut chutney","lunch":"Lemon rice (basmati rice) ¾ c + ½ tsp groundnut oil tadka + soy chunks (nutrela) curry ¾ c + beetroot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-mint salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":14,"eggs":"3","prework":null,"breakfast":"Sprouted moong + vegetable poha (brown rice poha) + 1 boiled egg","lunch":"Brown rice ¾ c + masoor dal ½ c + cabbage-peas poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + masoor dal ½ c (from lunch batch) + beetroot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":15,"eggs":"2","prework":"Moong dal chilla ×1 (mini) + mint chutney","breakfast":"Neer dosa ×3 + vegetable sagu ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + capsicum-onion stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":16,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + tomato-onion chutney + 1-egg bhurji","lunch":"Brown rice ¾ c + horsegram curry (ulavacharu) ½ c + bhindi-onion fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + horsegram curry (ulavacharu) ½ c (from lunch batch) + carrot-beans salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":17,"eggs":"2","prework":"Banana (small, underripe) + 1 tbsp peanut butter","breakfast":"Pesarattu ×2 (moong dosa) + ginger chutney + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower-peas stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + cucumber-tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":18,"eggs":"2","prework":null,"breakfast":"Vegetable oats idli ×3 (steamed oats-ragi batter) + sambar","lunch":"Brown rice ¾ c + mixed vegetable sambar ½ c + carrot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + mixed vegetable sambar ½ c (from lunch batch) + mixed sprouts-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":19,"eggs":"2","prework":"2 tbsp sprouted horsegram + lemon","breakfast":"Jowar uttapam ×1 + coconut chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + drumstick-tomato sabzi ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + carrot-cucumber-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":20,"eggs":"3","prework":null,"breakfast":"Masala oats (almond milk, mixed veg) + 1 boiled egg","lunch":"Brown basmati vegetable fried rice ¾ c + methi dal ½ c + cluster beans-coconut stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + methi dal ½ c (from lunch batch) + cabbage salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":21,"eggs":"2","prework":null,"breakfast":"Moong dal + spinach chilla ×2 + curd side + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + raw banana-curd curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + beetroot-carrot-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":22,"eggs":"3","prework":"Handful puffed ragi/jowar + almond milk splash","breakfast":"Pesarattu ×2 + tomato chutney + 1-egg bhurji","lunch":"Brown rice ¾ c + tomato pappu ½ c + capsicum-carrot stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + tomato pappu ½ c (from lunch batch) + cucumber-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":23,"eggs":"2","prework":null,"breakfast":"Ragi idli ×3 + tomato pappu ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + ridge gourd-moong stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":24,"eggs":"3","prework":"1 boiled egg + roasted chana 1 tbsp","breakfast":"Ragi dosa ×2 + tomato-onion chutney + 1-egg bhurji | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + dosakaya (yellow cucumber) pappu ½ c + beetroot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Jowar roti ×2 + dosakaya (yellow cucumber) pappu ½ c (from lunch batch) + cabbage-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":25,"eggs":"2","prework":null,"breakfast":"Adai ×2 + coconut chutney + sprouted moong 2 tbsp","lunch":"Brown rice ¾ c + green moong dal ½ c + cabbage-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Whole wheat chapathi ×2 + green moong dal ½ c (from lunch batch) + tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":26,"eggs":"3","prework":"Small bowl curd rice (¼ c brown rice) + pomegranate","breakfast":"Vegetable dalia (broken wheat) bowl + 1 boiled egg","lunch":"Brown rice ¾ c + chana dal + bottle gourd ½ c + brinjal-tomato curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal + bottle gourd ½ c (from lunch batch) + beetroot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":27,"eggs":"2","prework":null,"breakfast":"Oats-moong dosa ×2 + coriander chutney + 1 boiled egg","lunch":"Tomato bath (basmati rice) ¾ c + soy chunks (nutrela) curry ¾ c + broccoli stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-tomato salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":28,"eggs":"3","prework":null,"breakfast":"Jowar dosa ×2 + peanut chutney 2 tbsp + 1 scrambled egg","lunch":"Brown rice ¾ c + toor dal (pappu) ½ c + cabbage stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + toor dal (pappu) ½ c (from lunch batch) + carrot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":29,"eggs":"2","prework":"Oats-ragi energy bite ×2 (no added sugar)","breakfast":"Ragi dosa ×2 + drumstick leaves (moringa) chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":30,"eggs":"3","prework":null,"breakfast":"Overnight oats (almond milk) + sprouted moong 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + palak dal ½ c + bhindi fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + palak dal ½ c (from lunch batch) + beetroot-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":31,"eggs":"2","prework":"Half cup overnight oats (almond milk) + 1 boiled egg","breakfast":"Ragi porridge (kanji) + sesame + 1 boiled egg + amla wedge | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + onion-tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":32,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + coconut chutney 2 tbsp + 1 scrambled egg","lunch":"Brown rice ¾ c + gongura pappu (light oil) ½ c + carrot-beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + gongura pappu (light oil) ½ c (from lunch batch) + mixed sprouts salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":33,"eggs":"2","prework":"1–2 ragi-sesame-jaggery ladoos","breakfast":"Pesarattu ×2 + ginger chutney 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + brinjal curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":34,"eggs":"3","prework":null,"breakfast":"Ragi idli ×3 + sambar ½ c + coconut chutney 1 tbsp + 1 boiled egg","lunch":"Vegetable pulao (basmati rice) ¾ c + moong dal ½ c + capsicum stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + moong dal ½ c (from lunch batch) + beetroot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":35,"eggs":"2","prework":null,"breakfast":"Overnight oats (almond milk) + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + cluster beans stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":36,"eggs":"3","prework":"Ragi porridge ½ cup (almond milk)","breakfast":"Vegetable oats bowl (almond milk) + 1-egg bhurji","lunch":"Brown rice ¾ c + chana dal tadka ½ c + drumstick curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal tadka ½ c (from lunch batch) + onion-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":37,"eggs":"2","prework":null,"breakfast":"Jowar dosa ×2 + tomato chutney 2 tbsp + 1-egg omelette","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + raw banana curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":38,"eggs":"3","prework":"Sprouted moong 2 tbsp + lemon squeeze","breakfast":"Sprouted moong + ragi flour chilla ×2 + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + rajma curry ½ c + ridge gourd stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + rajma curry ½ c (from lunch batch) + tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":39,"eggs":"2","prework":null,"breakfast":"Adai (mixed-lentil dosa) ×2 + avial side + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + beetroot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-mint salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":40,"eggs":"3","prework":"Roasted chana 2 tbsp + 4 soaked almonds","breakfast":"Moong dal chilla ×2 + mint-coriander chutney + 1 boiled egg","lunch":"Brown rice ¾ c + masoor dal ½ c + cabbage-peas poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + masoor dal ½ c (from lunch batch) + beetroot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":41,"eggs":"2","prework":null,"breakfast":"Uttapam (onion-tomato, ragi batter) ×1 + sambar ½ c + 1 boiled egg","lunch":"Capsicum rice (basmati) ¾ c + roasted peanuts + soy chunks (nutrela) masala ¾ c + capsicum-onion stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":42,"eggs":"3","prework":null,"breakfast":"Set dosa ×2 (fermented batter) + vegetable kurma ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + horsegram curry (ulavacharu) ½ c + bhindi-onion fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + horsegram curry (ulavacharu) ½ c (from lunch batch) + carrot-beans salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":43,"eggs":"2","prework":"½ cup ragi oats (almond milk) + 1 boiled egg","breakfast":"Egg dosa ×1 (egg cooked into ragi dosa) + coconut chutney","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower-peas stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + cucumber-tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":44,"eggs":"3","prework":null,"breakfast":"Sprouted moong + vegetable poha (brown rice poha) + 1 boiled egg","lunch":"Brown rice ¾ c + mixed vegetable sambar ½ c + carrot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + mixed vegetable sambar ½ c (from lunch batch) + mixed sprouts-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":45,"eggs":"2","prework":"Moong dal chilla ×1 (mini) + mint chutney","breakfast":"Ragi idli ×3 + sesame podi 1 tsp + 1 scrambled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + drumstick-tomato sabzi ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + carrot-cucumber-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":46,"eggs":"3","prework":null,"breakfast":"Neer dosa ×3 + vegetable sagu ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + methi dal ½ c + cluster beans-coconut stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + methi dal ½ c (from lunch batch) + cabbage salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":47,"eggs":"2","prework":"Banana (small, underripe) + 1 tbsp peanut butter","breakfast":"Ragi dosa ×2 + tomato-onion chutney + 1-egg bhurji","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + raw banana-curd curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + beetroot-carrot-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":48,"eggs":"2","prework":null,"breakfast":"Vegetable oats idli ×3 (steamed oats-ragi batter) + sambar","lunch":"Coconut rice (basmati) ¾ c + curry leaves tempering + tomato pappu ½ c + capsicum-carrot stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + tomato pappu ½ c (from lunch batch) + cucumber-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":49,"eggs":"2","prework":null,"breakfast":"Jowar uttapam ×1 + coconut chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + ridge gourd-moong stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":50,"eggs":"3","prework":"2 tbsp sprouted horsegram + lemon","breakfast":"Masala oats (almond milk, mixed veg) + 1 boiled egg","lunch":"Brown rice ¾ c + dosakaya (yellow cucumber) pappu ½ c + beetroot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + dosakaya (yellow cucumber) pappu ½ c (from lunch batch) + cabbage-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":51,"eggs":"3","prework":null,"breakfast":"Moong dal + spinach chilla ×2 + curd side + 1 boiled egg","lunch":"Brown rice ¾ c + green moong dal ½ c + cabbage-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Whole wheat chapathi ×2 + green moong dal ½ c (from lunch batch) + tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":52,"eggs":"3","prework":"Handful puffed ragi/jowar + almond milk splash","breakfast":"Moong dal + ragi adai ×2 + coconut chutney + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + chana dal + bottle gourd ½ c + brinjal-tomato curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal + bottle gourd ½ c (from lunch batch) + beetroot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":53,"eggs":"2","prework":null,"breakfast":"Pesarattu ×2 + tomato chutney + 1-egg bhurji","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + broccoli stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-tomato salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":54,"eggs":"3","prework":"1 boiled egg + roasted chana 1 tbsp","breakfast":"Ragi idli ×3 + tomato pappu ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + toor dal (pappu) ½ c + cabbage stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Jowar roti ×2 + toor dal (pappu) ½ c (from lunch batch) + carrot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":55,"eggs":"2","prework":null,"breakfast":"Adai ×2 + coconut chutney + sprouted moong 2 tbsp","lunch":"Mixed vegetable basmati khichdi ¾ c + soy chunks (nutrela) masala ¾ c + beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":56,"eggs":"3","prework":null,"breakfast":"Vegetable dalia (broken wheat) bowl + 1 boiled egg","lunch":"Brown rice ¾ c + palak dal ½ c + bhindi fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + palak dal ½ c (from lunch batch) + beetroot-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":57,"eggs":"2","prework":"Small bowl curd rice (¼ c brown rice) + pomegranate","breakfast":"Oats-moong dosa ×2 + coriander chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + onion-tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":58,"eggs":"3","prework":null,"breakfast":"Jowar dosa ×2 + peanut chutney 2 tbsp + 1 scrambled egg","lunch":"Brown rice ¾ c + gongura pappu (light oil) ½ c + carrot-beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + gongura pappu (light oil) ½ c (from lunch batch) + mixed sprouts salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":59,"eggs":"2","prework":"Oats-ragi energy bite ×2 (no added sugar)","breakfast":"Ragi dosa ×2 + methi leaves stir-fry side + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + brinjal curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":60,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + drumstick leaves (moringa) chutney + 1 boiled egg","lunch":"Brown rice ¾ c + moong dal ½ c + capsicum stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + moong dal ½ c (from lunch batch) + beetroot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":61,"eggs":"2","prework":"Half cup overnight oats (almond milk) + 1 boiled egg","breakfast":"Overnight oats (almond milk) + sprouted moong 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + cluster beans stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":62,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + coconut chutney 2 tbsp + 1 scrambled egg","lunch":"Beetroot rice (basmati) ¾ c + chana dal tadka ½ c + drumstick curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal tadka ½ c (from lunch batch) + onion-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":63,"eggs":"2","prework":null,"breakfast":"Pesarattu ×2 + ginger chutney 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + raw banana curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":64,"eggs":"3","prework":"1–2 ragi-sesame-jaggery ladoos","breakfast":"Ragi idli ×3 + sambar ½ c + coconut chutney 1 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + rajma curry ½ c + ridge gourd stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + rajma curry ½ c (from lunch batch) + tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":65,"eggs":"2","prework":null,"breakfast":"Overnight oats (almond milk) + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + beetroot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-mint salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":66,"eggs":"3","prework":"Ragi porridge ½ cup (almond milk)","breakfast":"Ragi porridge (kanji) + roasted sesame + 1 boiled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + masoor dal ½ c + cabbage-peas poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + masoor dal ½ c (from lunch batch) + beetroot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":67,"eggs":"2","prework":null,"breakfast":"Vegetable oats bowl (almond milk) + 1-egg bhurji","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + capsicum-onion stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":68,"eggs":"3","prework":"Sprouted moong 2 tbsp + lemon squeeze","breakfast":"Jowar dosa ×2 + tomato chutney 2 tbsp + 1-egg omelette","lunch":"Brown rice ¾ c + horsegram curry (ulavacharu) ½ c + bhindi-onion fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + horsegram curry (ulavacharu) ½ c (from lunch batch) + carrot-beans salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":69,"eggs":"2","prework":null,"breakfast":"Adai (mixed-lentil dosa) ×2 + avial side + 1 boiled egg","lunch":"Curd-free tamarind rice (basmati) ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower-peas stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + cucumber-tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":70,"eggs":"3","prework":null,"breakfast":"Moong dal chilla ×2 + mint-coriander chutney + 1 boiled egg","lunch":"Brown rice ¾ c + mixed vegetable sambar ½ c + carrot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + mixed vegetable sambar ½ c (from lunch batch) + mixed sprouts-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":71,"eggs":"2","prework":"Roasted chana 2 tbsp + 4 soaked almonds","breakfast":"Uttapam (onion-tomato, ragi batter) ×1 + sambar ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + drumstick-tomato sabzi ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + carrot-cucumber-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":72,"eggs":"3","prework":null,"breakfast":"Set dosa ×2 (fermented batter) + vegetable kurma ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + methi dal ½ c + cluster beans-coconut stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + methi dal ½ c (from lunch batch) + cabbage salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":73,"eggs":"2","prework":"½ cup ragi oats (almond milk) + 1 boiled egg","breakfast":"Pesarattu ×2 + ginger-garlic chutney + 1-egg bhurji | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + raw banana-curd curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + beetroot-carrot-lemon salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":74,"eggs":"3","prework":null,"breakfast":"Egg dosa ×1 (egg cooked into ragi dosa) + coconut chutney","lunch":"Brown rice ¾ c + tomato pappu ½ c + capsicum-carrot stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + tomato pappu ½ c (from lunch batch) + cucumber-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":75,"eggs":"2","prework":"Moong dal chilla ×1 (mini) + mint chutney","breakfast":"Sprouted moong + vegetable poha (brown rice poha) + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + ridge gourd-moong stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":76,"eggs":"3","prework":null,"breakfast":"Neer dosa ×3 + vegetable sagu ½ c + 1 boiled egg","lunch":"Carrot-peas basmati pulao ¾ c + dosakaya (yellow cucumber) pappu ½ c + beetroot-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + dosakaya (yellow cucumber) pappu ½ c (from lunch batch) + cabbage-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":77,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + tomato-onion chutney + 1-egg bhurji","lunch":"Brown rice ¾ c + green moong dal ½ c + cabbage-carrot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Whole wheat chapathi ×2 + green moong dal ½ c (from lunch batch) + tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp (1/2 cup arils) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":78,"eggs":"2","prework":"Banana (small, underripe) + 1 tbsp peanut butter","breakfast":"Vegetable oats idli ×3 (steamed oats-ragi batter) + sambar","lunch":"Brown rice ¾ c + chana dal + bottle gourd ½ c + brinjal-tomato curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal + bottle gourd ½ c (from lunch batch) + beetroot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":79,"eggs":"2","prework":null,"breakfast":"Jowar uttapam ×1 + coconut chutney + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + broccoli stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-tomato salad ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":80,"eggs":"3","prework":"2 tbsp sprouted horsegram + lemon","breakfast":"Ragi idli ×3 + sambar ½ c + 1 boiled egg + amla wedge | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + toor dal (pappu) ½ c + cabbage stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + toor dal (pappu) ½ c (from lunch batch) + carrot-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":81,"eggs":"2","prework":null,"breakfast":"Masala oats (almond milk, mixed veg) + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":82,"eggs":"3","prework":"Handful puffed ragi/jowar + almond milk splash","breakfast":"Moong dal + spinach chilla ×2 + curd side + 1 boiled egg","lunch":"Brown rice ¾ c + palak dal ½ c + bhindi fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + palak dal ½ c (from lunch batch) + beetroot-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":83,"eggs":"2","prework":null,"breakfast":"Pesarattu ×2 + tomato chutney + 1-egg bhurji","lunch":"Methi basmati pulao ¾ c + soy chunks (nutrela) pulusu ¾ c + cauliflower stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + onion-tomato-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":84,"eggs":"3","prework":null,"breakfast":"Ragi idli ×3 + tomato pappu ½ c + 1 boiled egg","lunch":"Brown rice ¾ c + gongura pappu (light oil) ½ c + carrot-beans poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + gongura pappu (light oil) ½ c (from lunch batch) + mixed sprouts salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":85,"eggs":"2","prework":"1 boiled egg + roasted chana 1 tbsp","breakfast":"Adai ×2 + coconut chutney + sprouted moong 2 tbsp","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + brinjal curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted green moong 2 tbsp (lemon + salt + cumin) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":86,"eggs":"3","prework":null,"breakfast":"Vegetable dalia (broken wheat) bowl + 1 boiled egg","lunch":"Brown rice ¾ c + moong dal ½ c + capsicum stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + moong dal ½ c (from lunch batch) + beetroot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted methi seeds 1 tsp (with yogurt) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":87,"eggs":"2","prework":"Small bowl curd rice (¼ c brown rice) + pomegranate","breakfast":"Ragi dosa ×2 + coconut-sesame chutney + 1 scrambled egg | Amla juice 30 ml on the side","lunch":"Brown rice ¾ c + soy chunks (nutrela) masala ¾ c + cluster beans stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) masala ¾ c (from lunch batch) + cabbage-carrot salad ½ c + ½ tsp groundnut oil","snack":"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":88,"eggs":"3","prework":null,"breakfast":"Oats-moong dosa ×2 + coriander chutney + 1 boiled egg","lunch":"Brown rice ¾ c + chana dal tadka ½ c + drumstick curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + chana dal tadka ½ c (from lunch batch) + onion-cucumber salad ½ c + ½ tsp groundnut oil","snack":"Sprouted masoor dal 2 tbsp (raw, in salad) + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":89,"eggs":"2","prework":"Oats-ragi energy bite ×2 (no added sugar)","breakfast":"Jowar dosa ×2 + peanut chutney 2 tbsp + 1 scrambled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) pulusu ¾ c + raw banana curry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) pulusu ¾ c (from lunch batch) + carrot salad with lemon ½ c + ½ tsp groundnut oil","snack":"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":90,"eggs":"3","prework":null,"breakfast":"Ragi dosa ×2 + drumstick leaves (moringa) chutney + 1 boiled egg","lunch":"Basmati vegetable fried rice ¾ c + boiled egg on top + rajma curry ½ c + ridge gourd stir-fry ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 2 boiled eggs","dinner":"Jowar roti ×2 + rajma curry ½ c (from lunch batch) + tomato-onion salad ½ c + ½ tsp groundnut oil","snack":"Sprouted cowpea (lobia) 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"},{"day":91,"eggs":"2","prework":null,"breakfast":"Overnight oats (almond milk) + sprouted moong 2 tbsp + 1 boiled egg","lunch":"Brown rice ¾ c + soy chunks (nutrela) curry ¾ c + beetroot poriyal ½ c + yogurt 3 tbsp + 1 tsp ghee tadka + 1 boiled egg","dinner":"Whole wheat chapathi ×2 + soy chunks (nutrela) curry ¾ c (from lunch batch) + cucumber-mint salad ½ c + ½ tsp groundnut oil","snack":"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts (soaked overnight, peeled)"}];
+const MEALPLAN_START=new Date(2026,7,17), MEALPLAN_END=91;
+function planDayNum(dt){return Math.floor((dt-MEALPLAN_START)/864e5)+1;}
+function planDay(dt){const n=planDayNum(dt); return (n>=1&&n<=MEALPLAN_END)?MEAL91[n-1]:null;}
+const DRINK_POOL=['Warm lemon water','Jeera water','Methi seed water','Amla juice 30 ml (diluted)','Spearmint tea','Hibiscus tea'];
+const DRINK_WHY={
+ 'Ajwain':'Anti-spasmodic and warming — relieves cramps, bloating, period nausea. Fixed every menstruation day, takes priority over rotation.',
+ 'Warm lemon':'Vit C primes iron absorption for breakfast + gentle cortisol balancer.',
+ 'Jeera':'Cumin water, soaked overnight — supports fasting glucose control.',
+ 'Methi':'Fenugreek seed water — blood-sugar balance + iron, a kitchen staple.',
+ 'Amla':'Highest natural Vit C — maximises iron absorption from the meal.',
+ 'Spearmint':'Popular caffeine-free herbal tea.',
+ 'Hibiscus':'Antioxidant, mildly blood-pressure supportive, caffeine-free rotation option.',
+ 'Ashwagandha':'KSM-66 adaptogen (in warm almond milk) — lowers cortisol, softens luteal PMS + anxiety. Lands every 3rd day of the luteal window.'
+};
+function drinkWhy(name){for(const k in DRINK_WHY)if(name.indexOf(k)===0)return DRINK_WHY[k];return '';}
+/* Cycle-synced drink — mirrors the source plan's exact rotation math (day%6 pointer,
+   mens-fixed override, luteal every-3rd-day ashwagandha override) but driven by the
+   LIVE phase chip rather than an assumed calendar mapping, since real cycles are
+   irregular and can't be pre-mapped to fixed dates (the source plan says this explicitly). */
+function cycleDrink(dt){
+  const n=Math.max(1,Math.floor((dt-START)/864e5)+1);
+  if(cyc==='mens')return'Ajwain + ginger water';
+  // NEW v10: optional drink paused; set ASHWA_PAUSED=false to restore
+  if(!ASHWA_PAUSED&&cyc==='lute'&&n%3===0)return'Ashwagandha warm water (in warm almond milk)';
+  return DRINK_POOL[n%6];
+}
+const FRUIT_POOL=['guava','apple','pear','fresh amla','pomegranate','orange'];
+function cycleFruit(dt){
+  if(cyc==='mens')return'guava';
+  const n=Math.max(1,Math.floor((dt-START)/864e5)+1);
+  const wk=Math.floor((n-1)/7);
+  return FRUIT_POOL[wk%6];
+}
+function cycleSeeds(){
+  return(cyc==='lute')?'sesame seeds 1 tbsp + sunflower seeds 1 tbsp':'flaxseed 1 tbsp + pumpkin seeds 1 tbsp';
+}
+
+/* ============ CORE MODEL ============ */
+const START=new Date(2026,7,17), TOTAL_WEEKS=90 /* NEW v6: long-range plan */, DAYS=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+let cyc='foll'; 
+const CYCNAME={mens:'Menstruation',foll:'Follicular',ovul:'Ovulation',lute:'Luteal'};
+function phaseOf(d){ if(d<=new Date(2026,7,22))return'p0'; if(d<=new Date(2026,8,20))return'p1'; if(d<=new Date(2026,11,31))return'p2'; return'p3';}
+const PHASE_META={p0:['PHASE 0 · AWS SAP-C02 SPRINT','p0'],p1:['PHASE 1 · MONTH-1 REBUILD + FOUNDATIONS','p1'],p2:['PHASE 2 · STUDY PEAK + OVERLOAD','p2'],p3:['PHASE 3 · FITNESS-DOMINANT','p3']};
+/* Ankle phases from the official 16-week plan */
+function anklePhaseOf(d){ if(d<=new Date(2026,7,21))return'A2'; if(d<=new Date(2026,8,11))return'A3'; if(d<=new Date(2026,9,2))return'A4'; if(d<=new Date(2026,10,13))return'A5'; return'AMNT';}
+const ANKLE_NAME={A2:'Ankle Phase 2 · gentle strength + proprioception (to Aug 21)',A3:'Ankle Phase 3 · progressive strengthening (Aug 21–Sep 11)',A4:'Ankle Phase 4 · activity return (Sep 11–Oct 2)',A5:'Ankle Phase 5 · full return + running (Oct 2–Nov 13)',AMNT:'Ankle · lifetime maintenance 2×/week'};
+
+/* ---------- MORNING DRINK ---------- */
+/* Drink is cycle-synced (see cycleDrink() above), independent of which day-of-91 we're on. */
+function morningDrink(dt){
+  const drink=cycleDrink(dt), planActive=!!planDay(dt);
+  return{t:'Morning drink · '+drink,c:'drink',d:'<ul><li>On waking, before anything else</li><li>Then: sunlight + light stretch</li></ul><div class="why">'+drinkWhy(drink)+'</div><div class="alt">Cycle: '+CYCNAME[cyc]+'. '+(planActive?'Rotation position tracks the 91-day meal plan\u2019s own day-count, so it keeps moving even across phase changes — matches the source plan\u2019s logic exactly.':'Same rotation logic continues after the 91-day meal plan ends (Nov 15).')+' Full 6-drink pool + rules: ☰ Plans → Meals &amp; Macros.</div>'};
+}
+
+/* ---------- SEED CYCLING ---------- */
+/* {mens,foll,ovul} = flax+pumpkin · {luteal} = sesame+sunflower — fixed grouping per the
+   source meal plan (this corrects v3, which had incorrectly split ovulation into the
+   sesame/sunflower group). Shown standalone here; also folded into the breakfast card. */
+function seedCard(){
+  const lute=(cyc==='lute');
+  return{t:'Seeds + nuts · '+(lute?'sesame + sunflower':'flax + pumpkin')+' (seed cycling)',c:'drink',
+  d:'<ul><li><b>'+cycleSeeds()+'</b> — stir into breakfast oats/dosa batter</li><li><b>6–8 soaked almonds + 3 soaked walnuts</b> — soaked overnight, peeled (removes phytic acid that blocks iron)</li></ul><div class="why">'+(lute?'Luteal: sesame + sunflower support progesterone production; sunflower adds vit E.':'Menstruation + follicular + ovulation: flax lignans + pumpkin zinc support oestrogen metabolism.')+' Consistency across 3+ cycles matters more than perfection.</div>'};
+}
+
+/* ---------- SKIN (per official Skincare_Schedule.docx) ---------- */
+const skinAM='<ol><li><b>Minimalist Oat Extract Cleanser</b> — wet face, gentle circular massage, rinse</li><li>Pat dry gently</li><li><b>Minimalist Vitamin C 10%</b> — 2–3 drops, tap all over — <b>wait 10 min</b></li><li><b>Excela Moisturiser</b> — thin layer</li><li><b>Derma Co SPF 60</b> — generous, last step always</li><li><b>Sebamed Lip Defence SPF 30</b></li></ol><div class="why">AM Vit C + SPF is the hyperpigmentation shield. Oat cleanser is the official AM step — CeraVe SA belongs to nights.</div>';
+function skinPM(day){
+  let x='<ol><li><b>Suganda Squalane Cleansing Oil</b> — <b>makeup days only</b>: massage on dry face, emulsify with water, rinse</li><li><b>CeraVe SA Smoothing Cleanser</b> — gentle circular massage, rinse thoroughly</li><li>Pat dry gently</li>';
+  if(day===5){x+='<li><b>Minimalist Kaolin Clay 4% Mask</b> — apply evenly, <b>10–15 min</b>, rinse</li><li><b>Niacinamide 10% + Zinc</b> — wait 10 min</li><li><b>Excela</b> · <b>No WildOak toner on clay nights</b></li></ol>';}
+  else{x+='<li><b>WildOak Ginseng Toner</b> — pat in, wait 2 min (until bottle finishes, then skip)</li><li><b>Minimalist Niacinamide 10% + Zinc</b> — 2–3 drops — <b>wait 10 min</b></li><li><b>Excela Moisturiser</b> — thin layer</li></ol>';}
+  x+='<div class="alt">Situational (see ☰ Plans → Skincare): Glycolic night 1–2×/month max (travel / bad-skin week — different rules, no niacinamide) · Snail-mucin recovery night · Weekly scalp glycolic (separate day from face glycolic). Never combine glycolic with niacinamide, CeraVe SA, WildOak, clay, or Vit C.</div>';
+  return x;
+}
+
+/* ---------- HAIR (v2 protocol) ---------- */
+const HAIR={
+ 0:'<b>Sebamed shampoo</b> — scalp 2–3 min massage, warm water · rinse cool · <b>Soultree Hibiscus conditioner</b> pea-size, ends only 2–3 min · cool rinse · pat damp · air dry · optional evening: 2–3 drops Livon on ends',
+ 2:'<b>Nizoral 2%</b> — <b>leave on scalp 5 min</b>, then massage · rinse cool · conditioner ends only 2–3 min · cool rinse · air dry · optional evening Livon',
+ 5:'<b>Sebamed</b> — 2–3 min scalp massage to wash out overnight oil · rinse cool · conditioner ends 2–3 min · cool rinse · <b>Livon 2–3 drops on damp ends</b> — weekend ready ✓'
+};
+const OILNIGHT={t:'Rosemary oil night · v2 blend (post-diary)',c:'care',d:'<ol><li><b>3–4 drops of 2% Rosemary + Jojoba + Grapeseed blend</b> on DRY scalp</li><li>Part hair into 4–6 sections · massage 2–3 min</li><li>Tie loosely / towel cap (protect pillowcase) · sleep with oil on (8–12 hr absorption)</li></ol><div class="why">v2 formulation: 2 mL rosemary + 49 mL jojoba + 49 mL grapeseed = 100 mL. Grapeseed is ultra-lightweight, anti-inflammatory, non-comedogenic — ideal for fine hair + an oily scalp. Jojoba mimics sebum, prevents rebound oiliness.</div><div class="alt">The protocol prefers 6–8 PM application. On office Fridays that falls mid-shift, so this slot (≈2:35 AM) still gives ~9 hrs before Saturday wash — within the 8–12 hr window. If home on a Friday evening, apply in the 7:30–8:30 dinner break instead.</div>'};
+
+/* ---------- ANKLE (official 16-week plan, adapted to shift) ---------- */
+function ankleMorning(ap){
+  return{t:'Ankle · morning mobility (5–8 min)',c:'ankle',d:'<ul><li><b>Ankle circles</b> — 20 each direction × 2 sets, slow (3–4 s/circle), leg elevated</li><li><b>Point &amp; flex</b> — 15 × 2 sets, controlled 2 s each way</li></ul><div class="why">'+ANKLE_NAME[ap]+'. Circles + P&amp;F run twice daily, 7 days/week — they are the mobility bookends of every day.</div>'};
+}
+function ankleBalance(ap){
+  let extra='';
+  if(ap==='A2')extra='<li>Week-3 progression: try eyes closed 10–15 s (wall firmly)</li>';
+  if(ap==='A3')extra='<li><b>Pillow balance</b> (folded pillow/yoga mat) 20–30 s × 5–6 · much harder = correct</li><li><b>Arm-movement balance</b> 3×/wk: raise both arms overhead 5 s up/5 s down while balancing</li>';
+  if(ap==='A4')extra='<li><b>Eyes-closed pillow balance</b> 20 s × 5 daily</li>';
+  if(ap==='A5'||ap==='AMNT')extra='<li>Maintenance dose: flat 30 s × 5 + pillow 20–30 s × 3</li>';
+  return{t:'Ankle · midday balance (10 min)',c:'ankle',d:'<ul><li><b>Standing single-leg balance</b> — working leg, other knee bent, light wall touch (safety only) · 20–30 s × 8–10 reps</li>'+extra+'</ul><div class="why">THE most important exercise for the proprioception deficit — this is what builds ankle stability. Track hold time daily.</div>'};
+}
+function ankleEvening(ap,day){
+  if(ap==='AMNT')return (day===0||day===3)?{t:'Ankle · lifetime maintenance (20 min, 2×/wk)',c:'ankle',d:'<ul><li>Calf raises both legs 15×2 · single-leg 12×2 each</li><li>Balance flat 30 s ×5 · pillow 20–30 s ×3</li><li>Eversion (band or other-foot) 12×2 · lateral band walks 15 steps ×2</li></ul><div class="why">Keep these up — Monday + Thursday, indefinitely.</div>'}:null;
+  const mwfs=(day===0||day===2||day===4||day===5);
+  let items;
+  if(ap==='A2'){
+    items=mwfs?'<li><b>Eversion — other-foot method (MOST CRITICAL)</b>: seated, other foot against outer edge of working foot, push OUTWARD, hold 3–5 s, return 3 s · 12–15 × 3</li><li><b>Calf raises</b> (standing, wall support) 15 × 2, lower 3 s'+(day===5?' — or alphabet on Sat':'')+'</li><li><b>Seated single-leg lift</b> — hold ankle neutral 10–15 s · 8–10 × 2</li>':'<li><b>Dorsiflexion — dupatta/towel loop</b> around ball of foot, pull toes toward you vs towel, hold 2 s · 12 × 3</li><li><b>Ankle alphabet</b> — full A–Z, slow, leg elevated (4–5 min)</li>';
+  }else if(ap==='A3'){
+    items=mwfs?'<li>Eversion — increase to <b>15–18 reps × 3</b> (or thicker band once bands arrive)</li><li><b>Single-leg calf raises</b> (Week 5+, from Sep 4): one leg at a time, 8–10 × 2, only if two-leg 15 feels easy</li><li><b>Step-ups</b> (Week 5+): bottom stair, working foot first, 10 × 2 — controlled, no jumping</li>':'<li>Dorsiflexion towel method 12 × 3</li><li>Ankle alphabet A–Z</li>';
+    items+='<li>Walk 15–20 min flat with brace (any time today)</li>';
+  }else if(ap==='A4'){
+    items='<li>Continue all Phase-3 strength (eversion, calf raises, step-ups — add water-bottle load Week 9+)</li><li><b>Lateral band walks / shuffles</b> 10–15 steps each way × 3</li><li>Activity intro per week: swim/pool-walk (wk7) → stationary bike (wk8) → treadmill walk (wk8–9, brace on) → walk-jog intervals 30 s jog/1 min walk × 8 (wk9–10, only if treadmill pain-free)</li>';
+  }else{ /* A5 */
+    items='<li>Running progression (3×/wk): easy flat jog 10–15 min → slight hills → varied terrain → figure-8 direction changes → normal running 20+ min by mid-Nov</li><li>Brace: daily life none · running ON until Oct 23, then optional · sports ON indefinitely</li><li>Keep 2 strength mini-sessions/week (eversion + calf raises + balance)</li>';
+  }
+  return{t:'Ankle · desk strength session (10–15 min)',c:'ankle',d:'<ul>'+items+'</ul><div class="why">'+ANKLE_NAME[ap]+'. Official plan slots this 5–6 PM — seated eversion/dorsiflexion and wall calf raises are all desk-doable at work. Brace ON during all exercises'+(ap==='A2'?'; mild burn = correct, sharp pain = STOP':'')+'.</div><div class="alt">Red flags → stop + regress one phase: any swelling return · sharp pain (not muscle burn) · ankle giving out · the "different" feeling worsening. Full table in ☰ Plans → Ankle.</div>'};
+}
+const ankleBed='<li><b>Ankle bed mobility</b>: circles 20 × 2 each direction + point &amp; flex 15 × 2 (the day\u2019s closing bookend)</li>';
+
+/* ---------- MEALS (unchanged — from lifestyle plan grid) ---------- */
+const MACROS={bf:'350–420 kcal · P 20–25 g · C 35–45 g · Fe 6–8 mg',lu:'500–580 kcal · P 25–30 g · C 55–65 g · Fe 8–12 mg',di:'380–450 kcal · P 20–25 g · C 35–45 g · Fe 5–7 mg',sn:'150–200 kcal · P 8–12 g · low GI'};
+const BF_ALT='Option pool: ragi overnight-oats power bowl · pesarattu + egg bhurji · ragi idli + sambar + eggs · masala oats + spinach omelette (luteal) · ragi porridge + sprouted moong (menstruation, no-egg) · tofu scramble + jowar dosa (festival) · boiled eggs + ragi ladoos + guava (quickest).';
+const LU_ALT='Option pool: ragi sangati + palak pappu + drumstick sambar (menstruation, max iron) · brown rice + gongura pappu + egg curry · jowar roti + rajma + spinach (follicular) · bajra roti + chana dal + methi (luteal) · brown rice + egg curry + beans palya · samai + moong dal + drumstick koora (ovulation) · full Telugu thali (Sunday).';
+const DI_ALT='Option pool: jowar roti + methi dal + raita · egg curry + 2 rotis + tomato salad · millet khichdi + yogurt · palak dal + brown rice + sesame (menstruation) · tomato bath + boiled egg (follicular) · egg-veg stir-fry + 1 roti (luteal, lower carb) · samai pulao + rajma (festival).';
+/* NEW v8: weekly grid rewritten with quantities; every meal estimated from the same food table (see Roadmap tab). Replaces the unquantified v1 grid (which included upma). */
+const WEEKMEALS={
+ 0:{pre:"Half cup overnight oats (almond milk) + 1 boiled egg (≈ 213 kcal · P 11 g · C 24 g · F 8 g)",bf:["Ragi dosa ×2 + coconut chutney 2 tbsp + 1 scrambled egg","Iron: ragi · Vit C: tomato chutney"],lu:["Brown rice ⅓ c + toor dal (pappu) ½ c + palak stir fry ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Iron: palak + dal · yogurt at the end"],di:["Whole wheat chapathi ×1 + soy chunks (nutrela) masala ¾ c + cucumber tomato salad ½ c + ½ tsp groundnut oil","Soy chunks carry the protein · light on carbs"],sn:"Sprouted green moong 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"},
+ 1:{bf:["Ragi oats bowl: ½ c oats + 1 tbsp ragi powder (almond milk) + 2 scrambled egg","Low GI · protein: 2 eggs"],lu:["Brown rice ⅓ c + moong dal ½ c + beans poriyal ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Iron: beans · soy chunks for protein"],di:["Jowar roti ×1 + soy chunks (nutrela) pulusu ¾ c + carrot cucumber salad ½ c + 1 boiled egg + ½ tsp groundnut oil","Soy + egg close the protein gap"],sn:"Sprouted kala chana 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"},
+ 2:{pre:"1–2 ragi sesame jaggery ladoos (≈ 110 kcal · P 2 g · C 16 g · F 4 g)",bf:["Pesarattu ×2 + ginger chutney 2 tbsp + 1 boiled egg","Iron: moong · protein-rich"],lu:["Brown rice ¼ c + rajma curry ½ c + spinach stir fry ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","IRON DAY · rajma + spinach, squeeze lemon on top"],di:["Whole wheat chapathi ×1 + egg bhurji ×2 + tomato onion salad ½ c + ½ tsp groundnut oil","Egg bhurji ×2 · Vit C: tomato"],sn:"Sprouted masoor dal 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 456 kcal · P 36 g · C 41 g · F 19 g)"},
+ 3:{bf:["Masala oats ½ c + 2 boiled eggs + amla wedge","Vit C: amla wedge · iron absorption up"],lu:["Brown rice ⅓ c + toor dal (pappu) ½ c + cabbage stir fry ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Iron: cabbage + dal · yogurt at the end"],di:["Jowar roti ×1 + soy chunks (nutrela) masala ¾ c + cucumber mint salad ½ c + ½ tsp groundnut oil","Soy chunks keep it light"],sn:"Sprouted horsegram 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"},
+ 4:{pre:"Half cup overnight oats (almond milk) + 1 boiled egg (≈ 213 kcal · P 11 g · C 24 g · F 8 g)",bf:["Ragi idli ×3 + sambar ½ c + coconut chutney 2 tbsp","Fermented = gut health · iron: ragi"],lu:["Brown rice ¼ c + chana dal tadka ½ c + bhindi fry ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Iron: chana dal + bhindi"],di:["Whole wheat chapathi ×1 + soy chunks (nutrela) curry ¾ c + beetroot carrot salad ½ c + ½ tsp groundnut oil","Soy chunks · beetroot for iron"],sn:"Sprouted cowpea 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"},
+ 5:{bf:["Moong dal chilla ×2 + mint chutney 2 tbsp + 2 boiled eggs","Protein: moong + 2 eggs"],lu:["Brown rice ⅓ c + horsegram curry ½ c + cluster beans stir fry ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Iron: horsegram + cluster beans"],di:["Jowar roti ×1 + soy chunks (nutrela) masala ¾ c + cabbage carrot salad ½ c + ½ tsp groundnut oil","Soy chunks · low carb close"],sn:"Sprouted groundnut 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"},
+ 6:{bf:["Ragi dosa ×2 + peanut chutney 2 tbsp + 2 boiled eggs","Easy rest day · protein: 2 eggs"],lu:["Brown rice ⅓ c + sambar ½ c + beetroot poriyal ½ c + soy chunks (nutrela) curry ¾ c + yogurt 3 tbsp + 1 tsp ghee tadka","Comfort lunch · soy chunks + sambar"],di:["Whole wheat chapathi ×1 + soy chunks (nutrela) masala ¾ c + onion cucumber salad ½ c + ½ tsp groundnut oil","Soy chunks · light close"],sn:"Sprouted moong 2 tbsp + 6–8 soaked almonds + 3 soaked walnuts + pea protein scoop (30 g) + almond milk 150 ml + 1 fruit of the day (≈ 385 kcal · P 33 g · C 31 g · F 17 g)"}
+};
+/* NEW v8: estimated macros per meal [kcal,P,C,F] and day total */
+const WEEKMAC={"0": {"pre": [213, 11, 24, 8], "bf": [370, 14, 43, 16], "lu": [471, 27, 54, 17], "di": [300, 20, 39, 8], "sn": [385, 33, 31, 17], "tot": [1739, 105, 191, 66]}, "1": {"bf": [405, 16, 49, 16], "lu": [471, 27, 54, 17], "di": [370, 25, 38, 13], "sn": [385, 33, 31, 17], "tot": [1631, 101, 172, 63]}, "2": {"pre": [110, 2, 16, 4], "bf": [368, 20, 39, 14], "lu": [479, 27, 54, 17], "di": [350, 18, 28, 19], "sn": [456, 36, 41, 19], "tot": [1763, 103, 178, 73]}, "3": {"bf": [361, 19, 35, 15], "lu": [471, 27, 54, 17], "di": [292, 19, 38, 8], "sn": [385, 33, 31, 17], "tot": [1509, 98, 158, 57]}, "4": {"pre": [213, 11, 24, 8], "bf": [335, 13, 53, 8], "lu": [469, 28, 53, 17], "di": [300, 20, 39, 8], "sn": [385, 33, 31, 17], "tot": [1702, 105, 200, 58]}, "5": {"bf": [341, 21, 24, 17], "lu": [476, 27, 55, 17], "di": [292, 19, 38, 8], "sn": [385, 33, 31, 17], "tot": [1494, 100, 148, 59]}, "6": {"bf": [426, 20, 43, 19], "lu": [471, 27, 54, 17], "di": [300, 20, 39, 8], "sn": [385, 33, 31, 17], "tot": [1582, 100, 167, 61]}};
+const macStr=(day,k)=>{const m=WEEKMAC[day][k],t=WEEKMAC[day].tot;return mstr0(m)+' · <i>day total '+t[0]+' kcal · P '+t[1]+' g · C '+t[2]+' g · F '+t[3]+' g</i>';};
+const mstr0=m=>'≈ '+m[0]+' kcal · P '+m[1]+' g · C '+m[2]+' g · F '+m[3]+' g (estimate ±15%)';
+
+
+
+const MEALRULES='<div class="why">Daily rules (3-Month Meal Plan): almond milk (unsweetened) only, no dairy milk and no almond milk · ghee max 1 tsp/day (lunch tadka only) · dinner uses ½ tsp groundnut oil instead · no upma anywhere · tea/coffee gap 30 min (relaxed from 60 — iron has improved) · brown rice default, no millet substitution · roti = jowar or whole-wheat chapathi only · yogurt at meal-end.</div>';
+const MEALRULES_LEGACY='<div class="why">Meal rules: never carbs alone · ≤40 g carbs per sitting (lunch up to 55 g for now) · no tea/coffee within 1 hr of any meal (iron) · pair every iron source with Vit C · yogurt at meal-end.</div>';
+
+/* Day 1–91: exact dish from the 3-Month Meal Plan, with seed-cycling (breakfast) and
+   fruit (snack) swapped in live from the current phase chip. Outside that window: old
+   representative weekly grid. */
+function mealCard(kind,dt,day){
+  const pd=planDay(dt);
+  if(pd){
+    const isWed=((dt.getDay()+6)%7)===2;
+    let dish, label;
+    if(kind==='bf'){label='Breakfast'; dish=pd.breakfast+' + Seed cycling: '+cycleSeeds();}
+    else if(kind==='lu'){label='Lunch · biggest meal'; dish=pd.lunch;}
+    else {label='Dinner at work · lighter'; dish=pd.dinner;}
+    const ironTag=isWed?' <span style="color:var(--ankle)">🔴 IRON DAY</span>':'';
+    const altPool={bf:BF_ALT,lu:LU_ALT,di:DI_ALT}[kind];
+    return{t:label+' · Day '+pd.day+'/91'+ironTag,c:'meal',d:'<ul><li><b>'+dish+'</b></li></ul><div class="macro">Daily target: 85–95 g protein total (lunch carries 2 boiled eggs to close a ~20–25 g gap)</div>'+MEALRULES+(isWed?'<div class="alt">Iron-focus day — the only deliberate iron-stacking day each week. All other days: iron comes from background foods only, no extra stacking.</div>':'')+'<div class="alt">Swap options if this dish doesn\u2019t work today: '+altPool+'</div>'};
+  }
+  const m=WEEKMEALS[day], map={bf:['Breakfast',m.bf],lu:['Lunch · biggest meal',m.lu],di:['Dinner at work · lighter',m.di]};
+  const pair=map[kind],label=pair[0],dish=pair[1][0],note=pair[1][1];
+  const alt={bf:BF_ALT,lu:LU_ALT,di:DI_ALT}[kind];
+  return{t:label+' (post-plan) · '+dish.split('(')[0].split('+')[0].trim()+'…',c:'meal',d:'<ul><li><b>'+dish+'</b></li><li>'+note+'</li></ul><div class="macro">'+macStr(day,kind)+'</div>'+MEALRULES_LEGACY+'<div class="alt">3-Month Meal Plan (Day 1–91) concluded Nov 15, 2026 — using the general weekly grid until the next plan is added. '+alt+'</div>'};
+}
+function preworkCard(dt){
+  const pd=planDay(dt);
+  if(pd&&pd.prework)return{t:'Pre-workout light snack · Day '+pd.day+'/91',c:'meal',d:'<ul><li><b>'+pd.prework+'</b></li><li>40-min gap before lifting</li></ul><div class="why">Never train fully fasted — it makes blood sugar harder to manage. Full breakfast comes after the workout.</div>'};
+  return null;
+}
+function snack530(dt,day){
+  const pd=planDay(dt), fruit=cycleFruit(dt);
+  if(pd){
+    const article=/^[aeiou]/i.test(fruit)?'an':'a';
+    return{t:'7:30 PM snack · Day '+pd.day+'/91',c:'meal',d:'<ul><li><b>'+pd.snack+' + 1 '+fruit+'</b></li><li>Cold water bottle refill — 2–3 L across the day (energy)</li></ul><div class="why">Sprouts + fruit + soaked nuts, every day, non-negotiable. Fruit is '+(cyc==='mens'?'fixed to guava during menstruation (highest Vit C, boosts iron absorption when you need it most)':'on a 6-fruit weekly rotation ('+FRUIT_POOL.join(' → ')+')')+'.</div>'};
+  }
+  const snTxt=WEEKMEALS[day].sn.replace('1 fruit of the day','1 '+fruit); // NEW v8: live cycle-synced fruit
+  return{t:'7:30 PM snack (post-plan) · '+snTxt.split(' (≈')[0].slice(0,60)+'…',c:'meal',d:'<ul><li><b>'+snTxt+'</b> — keeps blood sugar flat through the shift</li><li>Cold water bottle refill — 2–3 L across the day (energy)</li></ul><div class="macro">Day total ≈ '+WEEKMAC[day].tot[0]+' kcal · P '+WEEKMAC[day].tot[1]+' g · C '+WEEKMAC[day].tot[2]+' g · F '+WEEKMAC[day].tot[3]+' g (estimate ±15%)</div>'}; // NEW v9: computed, not static
+}
+
+/* ---------- WORKOUTS (Month-1 plan + ankle-phase overlay) ---------- */
+const M1={
+ 1:{0:['Walk + breathe · 20 min','Brisk flat walk 20 min · 4-7-8 breathing ×5 rounds · neck/shoulder rolls 2 min'],1:['Morning mobility · 15 min','Cat-cow ×10 · child\u2019s pose + side reach 30 s ×3 · hip circles ×10 · ankle + wrist rolls ×10'],2:['Gentle yoga · 20 min','Mountain pose 2 min · forward fold 45 s ×3 · low lunge 30 s ×2/side · seated twist · legs-up-wall 5 min'],3:['Walk + stretch · 25 min','Brisk walk 20 min (slightly faster than Mon) · quad stretch · calf raises 2×10'],4:['Full-body stretch · 20 min','Knee-to-chest 45 s ×3 · figure-4 45 s ×2/side · chest opener ×3 · thoracic rotation ×10/side'],5:['Longer walk · 25 min','Flat route this cycle (ankle Phase 2/3 — no hills yet) · post-walk stretch 5 min']},
+ 2:{0:['Lower body bodyweight · 30 min','Squats 3×10 (chair height) · glute bridge 3×12 · calf raises 2×15 · wall sit 2×20 s · rest 60 s between sets'],1:['Yoga + breathwork · 25 min','Nadi Shodhana 5 min · slow sun salutation ×2 · Warrior I+II 30 s ×2/side · seated fold 45 s ×3'],2:['Upper + core · 30 min','Wall push-up 3×12 · incline push-up 3×8 if easy · dead bug 3×6/side · superman 3×8'],3:['Active recovery walk · 30 min','Conversational pace 25 min · full stretch 5 min · hydrate 2–3 L'],4:['Full body bodyweight · 30 min','Squat-to-calf-raise 3×10 · bridge march 3×8/side · wall push-up 3×12 · bird-dog 3×8/side'],5:['Yin yoga · 35 min','Butterfly 3 min · dragon 2 min/side · sleeping swan 2 min/side · supine twist · savasana 5 min']},
+ 3:{0:['Lower + band · 40 min','Band squat 3×12 · slider hamstring curl 3×10 · lateral band walk 3×12/way · single-leg bridge 3×8 · figure-4 balance 30 s ×2'],1:['Strength yoga · 35 min','Kapalabhati ×3 · chair pose 30 s ×4 · Warrior II→reverse ×5/side · boat 15 s ×4 · bridge 30 s ×3'],2:['Upper + core + band · 40 min','Knee push-up 3×10 · band pull-apart 3×15 · forearm plank 3×20 s · dead bug (leg low) 3×8 · band OHP 3×12'],3:['Incline walk · 35 min','Gentle incline only if ankle Phase 3 criteria met · conversational pace · stretch 5 min'],4:['Full-body circuit · 40 min','3 rounds: squat 12 · knee push-up 8 · bridge 12 · plank 20 s · 45 s rest between rounds'],5:['Restorative yoga · 35 min','Legs-up-wall 5 min · supported child\u2019s 3 min · reclined bound angle 4 min · yoga nidra 10 min']},
+ 4:{0:['Lower + dumbbells · 45 min','Goblet squat 2 kg 3×12 · slider hamstring curl 3×10 · reverse lunge 3×10/leg — <b>only if ankle Phase 4 (Sep 11+); otherwise static split-squat hold</b> · band bridge 3×15 · slow calf raise 3×15'],1:['Full yoga practice · 35 min','Sun salutations ×5 · Warrior I-II-III ×2/side · boat 20 s ×4 · yin finish 10 min'],2:['Upper + dumbbells · 45 min','Push-up 3×8 · seated DB press 2 kg 3×10 · one-arm row (hand on a bench) 2 kg 3×10/side · hand plank 3×25 s · slow dead bug 3×6'],3:['Power walk · 35 min','Brisk, arms swinging 30 min · cool-down 5 min'],4:['Full-body circuit wk4 · 45 min','3 rounds: goblet squat 12 · push-up 8–10 · DB row 10/side · band bridge 15 · plank 25 s'],5:['Yoga + breath · 35 min','Your chosen flow 25 min · Nadi Shodhana 10 min — the anxiety keystone']}
+};
+const P2FIT={
+ 0:['Strength · Lower body · 45 min','Goblet/DB squats · hamstring curls · reverse lunges · glute bridges — moderate weight, add load or 1 rep when all sets clean. Log every session.'],
+ 1:['Restorative yoga · 30 min','4-7-8 pranayama · yin · hip openers — cortisol control in busy weeks'],
+ 2:['Strength · Upper + core · 45 min','Push-ups · DB rows · shoulder press · planks — posture priority for desk work'],
+ 3:['Walk · active recovery · 30 min','Brisk outdoor + 10 min full-body stretch'],
+ 4:['Strength · Full-body circuit · 45 min','Squats + push-ups + rows + slider hamstring curl · 3 rounds'],
+ 5:['Dance / vinyasa · 30–40 min','Joyful low-impact cardio — no cortisol-spiking HIIT']};
+function fitCard(ph,wk,day,ap){
+  if(day===6)return{t:'Complete rest',c:'fit',d:'<ul><li>Gentle walk only if desired · painting or reading</li><li>Rest is training — the body rebuilds today</li></ul>'};
+  let src, note='';
+  if(ph==='p1'){const w=Math.min(Math.max(1,wk-1),4);src=M1[w];note='<div class="why">Month-1 Week-'+w+' · Ankle overlay: brace ON for all lower-body work · currently in '+ANKLE_NAME[ap]+'. Jump/run moves stay out until ankle Phase 4 activity gates.</div>';}
+  else src=P2FIT;
+  /* NEW v6: from Feb 1 2027 the block programme replaces the generic Phase-2 strength list */
+  const _d=new Date(START.getTime()+(wk*7+day)*864e5), _b=blockOf(_d);
+  if(_b&&BLOCK_FIT[_b.id]){src=BLOCK_FIT[_b.id];note='<div class="why">'+_b.name+(isDeloadWeek(_d)?' · <b>DELOAD WEEK: 2 sets, about 60% load, same exercises</b>':'')+'. Progress: add 1 rep per set each week, add weight when all sets hit the top of the range. Log every session.</div>';}
+  const pair=src[day],t=pair[0],body=pair[1];
+  return{t:t,c:'fit',d:'<ul><li>'+body+'</li><li>Cool/lukewarm shower after — never hot</li><li>AC or shaded space · cold water bottle + cotton towel</li></ul>'+note+(ph!=='p1'?'<div class="why">Strength 3×/wk is the most useful habit here — prioritise over cardio; skip HIIT (cortisol). Ankle: '+ANKLE_NAME[ap]+'.</div>':'')};
+}
+
+
+/* ============ NEW v6: LONG-RANGE BLOCKS (fat loss + muscle gain) ============ */
+/* Blocks are date-driven. Each block sets the nutrition target + the strength programme.
+   Weight ranges are expected checkpoints, not promises: recomposition makes the scale slower than fat loss alone. */
+/* NEW v7: the plan starts today, Dec 30 2026 (Day 1). Earlier weeks are hidden from navigation. */
+const PLAN_START=new Date(2026,11,30);
+const APP_VERSION='v11'; // NEW v11: single source for the version label
+document.title=document.title.replace(/v\d+$/,APP_VERSION);
+{const el=document.getElementById('brandVer'); if(el)el.textContent='optimized.chaos · operating system '+APP_VERSION;}
+
+const ASHWA_PAUSED=true; // NEW v10
+const PILL_START=new Date(2026,11,28), PILL_DAYS=15;
+const pillDay=d=>Math.floor((d-PILL_START)/864e5)+1;            
+const pillNote=d=>'';
+const defaultCycle=d=>'foll';
+const PLAN_START_WEEK=Math.floor((PLAN_START-START)/6048e5);
+const planDayNo=d=>Math.floor((d-PLAN_START)/864e5)+1;
+const BLOCKS=[
+ {id:'B0',from:new Date(2026,11,30),to:new Date(2027,0,31),name:'B0 · Stabilise',kcal:'1650 (no extra cut)',pro:'95–105 g',wt:'gradual, steady change',note:'Settle the routine first. Moderate effort only.'},
+ {id:'B1',from:new Date(2027,1,1),to:new Date(2027,3,30),name:'B1 · Build base + steady loss',kcal:'1650',pro:'100–110 g (1.6 g/kg)',wt:'gradual, steady change',note:'0.4 kg/week. Strength 3 days, lift heavier every 2 weeks.'},
+ {id:'B2',from:new Date(2027,4,1),to:new Date(2027,7,31),name:'B2 · Muscle focus',kcal:'1600–1650',pro:'95–105 g (1.6 g/kg)',wt:'gradual, steady change',note:'0.3 kg/week. Five strength sessions (3 heavy, 2 short). Check-in: body-fat estimate.'},
+ {id:'B3',from:new Date(2027,8,1),to:new Date(2027,11,31),name:'B3 · Lean-out + strength',kcal:'1550–1600',pro:'90–100 g (1.6 g/kg)',wt:'gradual, steady change',note:'0.25 kg/week. Keep lifts rising; if they fall, eat more. Check-in.'},
+ {id:'B4',from:new Date(2028,0,1),to:new Date(2028,3,30),name:'B4 · Final stretch',kcal:'1500–1550 (floor 1400)',pro:'85–95 g (1.6 g/kg)',wt:'gradual, steady change',note:'Continue only if every check-in looks healthy.'}
+];
+const blockOf=d=>BLOCKS.find(b=>d>=b.from&&d<=new Date(b.to.getTime()+864e5-1))||null;
+/* Sessions per weekday (0=Mon ... 5=Sat; Sunday is rest). Strength stays on Mon/Wed/Fri so the Sch A pre-workout snack logic is unchanged. */
+const BLOCK_FIT={
+ B1:{
+  0:['Strength · Lower · 50 min','DB goblet squat 3×8–10 · slider hamstring curl 3×8–10 · split squat 3×8/leg · hip bridge with DB 3×12 · single-leg calf raise 3×12. Rest 90 s. Stop each set 2 reps before failure.'],
+  1:['Zone-2 cardio + mobility · 35 min','Brisk walk or easy jog-walk at a pace where you can talk. 5 min ankle + hip mobility after.'],
+  2:['Strength · Upper + core · 50 min','DB floor/bench press 3×8–10 · one-arm row 3×8–10 · DB shoulder press 3×8–10 · band pull-apart 3×15 · plank 3×30–40 s'],
+  3:['Walk + ankle maintenance · 40 min','Brisk walk 30 min · ankle balance + single-leg work 10 min (lifetime Monday/Thursday maintenance)'],
+  4:['Strength · Full body · 50 min','Goblet squat 3×8 · push-up 3×8–12 · row 3×10 · slider hamstring curl 3×8 · farmer carry 3×30 s'],
+  5:['Dance / yoga · 35 min','Low-impact joyful movement. No HIIT.']},
+ B2:{
+  0:['Strength · Lower heavy · 55 min','Goblet squat 4×6–8 · slider hamstring curl 4×6–8 · split squat 3×8/leg · hip thrust 3×10 · calf raise 3×12'],
+  1:['Upper accessory + core · 30 min','Lateral raise 3×12 · rear delt/band pull-apart 3×15 · biceps/triceps 2×12 · dead bug + side plank 3 rounds'],
+  2:['Strength · Upper heavy · 55 min','Press 4×6–8 · row 4×6–8 · overhead press 3×8 · lat pull-down or band pull 3×10 · plank 3×45 s'],
+  3:['Lower accessory + ankle · 30 min','Step-up 3×10 · hip abduction band 3×15 · single-leg glute bridge 3×8 · ankle balance 10 min'],
+  4:['Strength · Full body · 50 min','Goblet squat 3×8 · push-up 3×12 · row 3×10 · slider hamstring curl 3×8 · carry 3×40 s'],
+  5:['Zone-2 or dance · 40 min','Easy steady effort or dance. Optional 4×30 s strides only if the ankle is quiet.']},
+ B3:{
+  0:['Strength · Lower heavy · 55 min','Goblet squat 4×5–8 · slider hamstring curl 4×6–8 · split squat 3×8/leg · hip thrust 4×8–10 · calf raise 3×12'],
+  1:['Upper accessory + core · 30 min','Lateral raise 3×12 · rear delt 3×15 · arms 2×12 · core circuit 3 rounds'],
+  2:['Strength · Upper heavy · 55 min','Press 4×5–8 · row 4×6–8 · overhead press 4×6–8 · pull-down 3×10 · carries'],
+  3:['Lower accessory + ankle · 30 min','Step-up 3×10 · band abduction 3×15 · single-leg glute bridge 3×8 · ankle balance 10 min'],
+  4:['Strength · Full body + finisher · 50 min','Goblet squat 3×8 · push-up 3×12–15 · row 3×10 · slider hamstring curl 3×8 · finisher: 6×30 s hard / 90 s easy (skip if tired)'],
+  5:['Zone-2 · 40–45 min','Easy steady walk/jog or cycling, then stretch.']},
+ B4:{
+  0:['Strength · Lower heavy · 55 min','Hold the weights you have. Goblet squat 4×5–8 · slider hamstring curl 4×6–8 · split squat 3×8 · hip thrust 3×10'],
+  1:['Upper accessory + core · 30 min','Lateral raise · rear delt · arms · core circuit'],
+  2:['Strength · Upper heavy · 55 min','Press 4×5–8 · row 4×6–8 · overhead press 3×8 · pull-down 3×10'],
+  3:['Lower accessory + ankle · 30 min','Step-up · band abduction · single-leg glute bridge · ankle balance'],
+  4:['Strength · Full body · 50 min','Goblet squat 3×8 · push-up 3×12–15 · row 3×10 · slider hamstring curl 3×8 · carry'],
+  5:['Zone-2 · 40–45 min','Easy steady effort. Protect sleep and recovery.']}
+};
+/* Every 8th week from Feb 1 2027 is a deload week: same exercises, 2 sets, ~60% load. */
+function isDeloadWeek(d){const w=Math.floor((d-new Date(2027,1,1))/6048e5);return w>=7&&(w+1)%8===0;}
+function blockNutritionLine(b){return '<b>'+b.name+'</b> · '+b.kcal+' kcal · protein '+b.pro+' · expected '+b.wt;}
+
+/* ---------- STUDY ---------- */
+const DSA_TOPICS=[];
+const SD_TOPICS=[];
+/* AWS 9-day plan cards by date (official plan; hours compress on office days) */
+function awsCard(dt,slot){return studyCard2027(PLAN_START,0,true);}
+
+/* ============ NEW v11: 2027 study plan (AIP-C01 → skills sprint) ============ */
+/* Mirrors AWS_AIP-C01_5Week_Plan.md and the study doc. Old studyCard/awsCard stay for dates before Dec 30 2026. */
+const AIP_START=new Date(2027,0,4), AIP_EXAM=new Date(2027,1,6), SPRINT_START=new Date(2027,1,8), SPRINT_END=new Date(2027,4,2);
+function studyPhase(d){
+  if(d<PLAN_START)return'old';
+  if(d<AIP_START)return'pre';
+  if(d<=AIP_EXAM)return'aws';
+  if(d<SPRINT_START)return'gap';
+  if(d<=SPRINT_END)return'sprint';
+  return'post';
+}
+const weekIndex=(d,start)=>Math.floor((d-start)/6048e5)+1;
+const AIP_WEEKS=[
+ {h:'Baseline + Domain 1 (part 1) · FM integration & data · 31%',i:['Mon: take the free sampler COLD, untimed; log every miss by domain','Bedrock models, inference params, Converse API, streaming, cross-Region inference','Knowledge Bases: chunking, embeddings, vector store trade-offs, ingestion','Compliance: KMS, data residency, what Bedrock keeps']},
+ {h:'Domain 1 (part 2) + Domain 2 · implementation & integration · 26%',i:['Data pipelines into GenAI: S3, Glue/Lambda pre-processing, metadata filtering','Agents: Bedrock Agents, action groups, AgentCore, tool use, Step Functions','Integration: API Gateway + Lambda, async with SQS/EventBridge']},
+ {h:'Domain 3 (safety & governance · 20%) + Domain 4 (optimization · 12%)',i:['Guardrails: filters, denied topics, PII redaction, contextual grounding · IAM, PrivateLink, invocation logging, CloudTrail','Cost/latency: on-demand vs provisioned vs batch, prompt caching, distillation, routing to smaller models']},
+ {h:'Domain 5 (testing & troubleshooting · 11%) + weak spots',i:['Bedrock model evaluation, RAG evaluation, LLM-as-judge, regression sets','Throttling, quotas, latency, retrieval miss vs generation error, CloudWatch alarms','Drill the lowest domain from practice exam 1','GATE Sun Jan 31: ≥75% on practice exam 2 keeps Feb 6 · <70% move exam 1 week']},
+ {h:'Sharpen and sit · exam Sat Feb 6',i:['Mon–Tue: re-explain every error-log miss in one line','Tue + Thu: practice exam 3 in two timed halves (~40 Q each)','Wed: weak-domain drills only · Fri: 30 min flashcards, then stop']}
+];
+const SPRINT_DSA=['Arrays + two pointers · hashing / prefix sums (LC 1, 15, 560)','Sliding window · strings (LC 3, 76, 438)','Monotonic stack · deque (LC 739, 42, 239)','Binary search on answer · intervals (LC 33, 875, 56)','Linked lists · design from scratch: LRU, hashmap (LC 146, 706, 23)','Trees/BST · BFS/DFS (LC 102, 236, 230)','Graphs · topological sort (LC 200, 207, 210)','Heaps / top-K · greedy (LC 347, 621, 435)','DP 1-D · DP 2-D (LC 322, 1143, 72)','Backtracking · tries (LC 46, 79, 208)','Concurrency basics · company-tagged sets','Mixed timed sets · maintenance during loops'];
+const SPRINT_SD=['Framework: requirements → estimates → API → data → scale → trade-offs','Caching, CDNs, rate limiting','Queues & async, delivery guarantees','Databases: SQL vs NoSQL, sharding, replication','LLM serving & routing','RAG at scale: ingestion, hybrid retrieval, re-ranking, freshness','Agent systems: tools, state, retries, human-in-the-loop','Guardrails & policy: sensitive data, block vs log, audit','LLM evaluation & observability','Classics: feed, chat, notifications','GPU-flavoured: distributed training, GPU scheduling, failure recovery','Full mocks only'];
+const SPRINT_GATES={4:'GATE Sun Mar 7: ~70% of timed mediums in 35 min (no AI) · 2 design mocks rated hire · story numbers verified · 4 AI-assisted drills done.',9:'Final stretch: timed mixed sets and full mocks.'};
+function aipCard(dt,day,A){
+  const w=Math.min(Math.max(weekIndex(dt,AIP_START),1),5),W=AIP_WEEKS[w-1];
+  const mins=A?'50 min AIP-C01 + 25 min DSA (no AI)':'80 min AIP-C01 + 25 min DSA (no AI)';
+  return{t:'AWS AIP-C01 · week '+w+' of 5 · '+W.h.split(' · ')[0],c:'prep',d:'<ul><li><b>'+mins+'</b></li><li><b>This week:</b> '+W.h+'</li>'+W.i.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="why">Exam Sat Feb 6 · pass 750/1000 · domains 31/26/20/12/11%. Plan: AWS_AIP-C01_5Week_Plan.md (☰ Plans → AWS AIP-C01).</div>'};
+}
+function sprintCard(dt,day,A){
+  const w=Math.min(Math.max(weekIndex(dt,SPRINT_START),1),12);
+  const coding=(day===4)?'<b>45 min AI-assisted codebase drill</b> — 10 min read without AI · 25 min task with narrow prompts · 10 min explain what the AI got wrong':'<b>45 min coding, NO AI</b> — '+SPRINT_DSA[w-1]+' · speak 5 min before coding · 1 new + 1 error-log redo';
+  const second={0:'<b>30 min system design</b> — '+SPRINT_SD[w-1],2:'<b>30 min system design</b> — '+SPRINT_SD[w-1],4:'<b>30 min GenAI depth</b> — explain one topic out loud in 2 min (RAG failure modes, agents, evals, serving, safety)',1:'<b>60 min LLM system design</b> — '+SPRINT_SD[w-1]+' · end with cost, latency, failure modes, evaluation',3:'<b>60 min communication practice</b> — explain one system you built in 20 min; tighten one story (outcome + real numbers)'}[day];
+  const gate=SPRINT_GATES[w]?'<div class="alt"><b>Week '+w+':</b> '+SPRINT_GATES[w]+'</div>':'';
+  return{t:'Skills sprint · week '+w+' of 12 · '+(day===4?'AI-assisted drill':'coding (no AI)')+' + '+({0:'design',2:'design',4:'GenAI',1:'LLM design',3:'stories'}[day]),c:'prep',d:'<ul><li>'+coding+'</li><li>'+second+'</li></ul>'+gate+'<div class="why">Skills sprint · 12 weeks.</div>'};
+}
+function studyCard2027(dt,day,A){
+  const sp=studyPhase(dt);
+  if(sp==='pre')return{t:'Setup · 45 min · before the AWS block starts Jan 4',c:'prep',d:'<ul><li>Book AIP-C01 for <b>Sat Feb 6, 11:30 AM–12 PM start</b> (check current duration and price on the official page)</li><li>Download the official exam guide</li><li>Story check: keep only numbers you can back with a dashboard, ticket or doc</li><li>Start a decision/rollout log for the January rollout</li></ul>'};
+  if(sp==='aws')return aipCard(dt,day,A);
+  if(sp==='gap')return{t:'Rest day after the exam · light review only',c:'rest',d:'<ul><li>Write down 5 things the exam taught you about Bedrock (notes for later)</li></ul>'};
+  if(sp==='sprint')return sprintCard(dt,day,A);
+  return{t:'Maintenance study · 45 min',c:'prep',d:'<ul><li>Coding 3×/week (no AI) · one design write-up a week · keep stories fresh</li><li>Pick the next learning goal</li></ul>'};
+}
+function saturday2027(dt,ph){ /* returns {main,keepHobby,behav} in pre-shift times; shiftSlots moves them +1 h */
+  const sp=studyPhase(dt);
+  if(sp==='aws'){
+    const w=weekIndex(dt,AIP_START);
+    const txt={1:'Read the official exam guide line by line; tick each task statement Confident / Shaky / New',2:'Build: a small RAG + agent in your own AWS account (check costs first)',3:'PRACTICE EXAM 1, full and timed (to ~6:25 PM) · then review every question',4:'PRACTICE EXAM 2, full and timed (to ~6:25 PM) · Sunday = the gate check'}[w]||'Error-log review';
+    return{main:{t:'AWS AIP-C01 · Saturday block (3 hrs)',c:'prep',d:'<ul><li>'+txt+'</li></ul><div class="why">Hobby and behavioral slots pause for the 5 AWS weeks; they return Feb 13.</div>'},keepHobby:false,behav:false};
+  }
+  if(sp==='sprint'){
+    const w=weekIndex(dt,SPRINT_START),kind=['Coding, no AI','System design','AI-assisted coding (multi-file codebase)','LLM system design'][(w-1)%4];
+    return{main:{t:'Mock session · '+kind+' · 60 min + 30 min debrief',c:'prep',d:'<ul><li>Camera on, timed, real conditions</li><li>Debrief log: result · root cause · fix · (AI rounds) when you prompted and what you rejected</li></ul>'},keepHobby:true,behav:true};
+  }
+  return null;
+}
+
+function studyCard(ph,wk,day,dt){return studyCard2027(dt&&dt>=PLAN_START?dt:PLAN_START,day,(day===0||day===2||day===4));}
+
+/* ---------- FIXED DAY PIECES ---------- */
+const HOBBY={t:'Hobby buffer · painting / reading / sewing',c:'rest',d:'<ul><li>Or a 15-min stroll — this buffer measurably lowers pre-work anxiety</li><li>Flow state = cortisol drop; guard this slot</li></ul>'};
+const READY={t:'Get ready + 4-7-8 breathing',c:'rest',d:'<ul><li>Pack dinner + 7:30 snack · freshen up</li><li><b>4-7-8 breathing</b> (4 in · 7 hold · 8 out) ×4 — non-negotiable pre-work anxiety reset</li></ul>'};
+const WORKBLOCK={t:'Work (5 PM – 2 AM)',c:'work',d:'<ul><li>Cold water bottle at desk — 2–3 L across the shift</li><li>No caffeine after dinner — tulsi or chamomile only</li><li>~12:30 AM: 5-min walk + ankle circles (glucose disposal + stiffness)</li></ul>'};
+function windDown(day){
+  const slots=[];
+  slots.push(['1:00',{t:'Work ends · optional seed snack',c:'meal',d:'<ul><li>If hungry: small handful pumpkin/sunflower seeds — magnesium for sleep + anxiety</li><li>Nothing else — the 12-hr overnight fast to breakfast supports steady blood sugar</li></ul>'}]);
+  slots.push(['1:10',{t:'PM skincare'+(day===5?' + weekly clay mask':''),c:'care',d:skinPM(day)}]);
+  slots.push(['1:25',{t:'Diary + ankle bed mobility · no screens',c:'rest',d:'<ul><li>Brain-dump the day — measurably reduces next-day anxiety</li>'+ankleBed+'<li>Dim lights · novel, not phone · cooler room (deeper sleep)</li></ul>'}]);
+  if(day===4)slots.push(['1:35',OILNIGHT]);
+  slots.push(['1:45',{t:'Sleep · 2:45 – 10:00 AM (7¼ hrs)',c:'rest',d:'<ul><li>Fixed window all 7 days — consistent wake time anchors the nervous system</li><li>Poor sleep makes everything harder — sleep is part of the plan</li></ul>'}]);
+  return slots;
+}
+
+
+/* ============ NEW v10: shift moved to 5 PM – 2 AM ============ */
+/* Slot labels have no AM/PM, so recover absolute minutes from their order, then shift them.
+   Weekdays: before 2:30 PM +1 h; get-ready -> 4:15 PM; 3:00 PM to 1:00 AM +2 h; after 1:00 AM +1 h.
+   Weekends: +1 h all day (consistent 10:00 wake). */
+const SHIFT_START=new Date(2026,11,30);
+function absMinutes(labels){let prev=7*60;return labels.map(l=>{const m=/^(\d+):(\d+)$/.exec(l);if(!m)return null;let t=(+m[1]%12)*60+ +m[2];while(t<prev)t+=720;prev=t;return t;});}
+function shiftMinutes(t,weekday){
+  if(!weekday)return t+60;
+  if(t<870)return t+60;      // before 2:30 PM
+  if(t<900)return 975;       // get-ready 2:45 PM -> 4:15 PM
+  if(t<1500)return t+120;    // work period (to 1:00 AM)
+  return t+60;               // wind-down
+}
+function fmtMin(t){const h=Math.floor(t/60)%24,m=t%60;return ((h%12)||12)+':'+String(m).padStart(2,'0');}
+function shiftSlots(slots,dt){
+  if(dt<SHIFT_START)return slots;
+  const weekday=((dt.getDay()+6)%7)<5, abs=absMinutes(slots.map(p=>p[0]));
+  return slots.map((p,i)=>abs[i]==null?p:[fmtMin(shiftMinutes(abs[i],weekday)),p[1]]);
+}
+
+/* ---------- DAY BUILDER ---------- */
+function buildDay(dt){
+  const ph=phaseOf(dt),day=(dt.getDay()+6)%7,wk=Math.floor((dt-START)/6048e5)+1,ap=anklePhaseOf(dt);
+  const A=(day===0||day===2||day===4); const slots=[];let note='';
+  const S=(t,c)=>{if(c)slots.push([t,c]);};
+
+  S('9:00',morningDrink(dt));
+  S('9:10',ankleMorning(ap));
+
+  if(dt.getTime()===AIP_EXAM.getTime()){ // NEW v11: AIP-C01 exam day
+    note='<b>EXAM DAY · AWS AIP-C01.</b> No studying this morning. Pacing: first pass with ~30 min left · FLAG→SKIP→RETURN past ~3 min · multi-response: count required answers first.';
+    // morning drink + ankle come from the shared lines above (NEW v11 fix: no duplicates)
+    S('9:20',mealCard('bf',dt,5));
+    S('10:30',{t:'AIP-C01 exam · start 11:30 AM–12 PM',c:'prep',d:'<ul><li>4-7-8 breathing before you begin</li><li>Pick the answer that meets every requirement (cost, latency, compliance), not the most powerful service</li></ul>'});
+    S('2:30',mealCard('lu',dt,5));
+    S('4:00',{t:'Celebrate + true rest',c:'rest',d:'<ul><li>No study, no workout</li></ul>'});
+    S('5:30',snack530(dt,5));
+    S('7:30',Object.assign({},mealCard('di',dt,5),{t:'Home dinner'}));
+    S('11:00',{t:'PM skincare + sleep window',c:'care',d:skinPM(5)});
+    return{note,slots};
+  }
+  if(day===5){
+    note=(ph==='p2')?'<b>Mock-session Saturday.</b> Camera on, timed, real conditions. Schedule B: breakfast → digest → movement. '+ANKLE_NAME[ap]+'.':'Schedule B Saturday: breakfast → digest → dance/yoga · deep-work afternoon. '+ANKLE_NAME[ap]+'.';
+    S('9:20',mealCard('bf',dt,5)); if(!planDay(dt))S('9:35',seedCard());
+    S('9:40',{t:'Eat · rest · digest (60–70 min)',c:'rest',d:'<ul><li>Novel, journal, or just sit — low-intensity movement needs a fed gap</li></ul>'});
+    S('10:30',fitCard(ph,wk,5,ap));
+    S('11:15',{t:'Shower + hair wash · Sebamed + Livon',c:'care',d:'<ul><li>'+HAIR[5]+'</li></ul><div class="alt">Optional pre-wash: weekly SCALP glycolic — cotton pad on scalp sections (not lengths), 5–10 min max, then shampoo out. Keep on a different day from any face-glycolic night.</div>'});
+    S('12:30',ankleBalance(ap));
+    const _sat=saturday2027(dt,ph); // NEW v11
+    if(_sat)S('2:00',_sat.main); else if(studyPhase(dt)==='pre')S('12:45',studyCard2027(dt,5,false)); else S('12:45',{t:'Deep revision block · 2 hrs',c:'prep',d:'<ul><li>Redo the week\u2019s hardest problems from scratch</li><li>One timed system-design write-up</li></ul>'});
+    S('1:30',mealCard('lu',dt,5));
+    if(!_sat||_sat.keepHobby)S(_sat?'3:45':'2:30',{t:'Hobby · sewing / painting / die-cast time',c:'rest',d:'<ul><li>Protected joy slot — flow state is cortisol treatment</li></ul>'});
+    if(_sat&&_sat.behav)S('4:30',{t:'Story practice · 45 min, out loud, recorded',c:'prep',d:'<ul><li>One project story per week · add outcomes and real numbers</li></ul>'}); else if(!_sat)S('4:30',ph!=='p3'?{t:'Behavioral prep · 45 min',c:'prep',d:'<ul><li>STAR stories from your own projects</li><li>Your production war stories ARE the differentiator</li></ul>'}:{t:'Free afternoon',c:'rest',d:'<ul><li>Phase 3 earns leisure back</li></ul>'});
+    S('5:15',ankleEvening(ap,5));
+    S('5:30',snack530(dt,5));
+    S('7:30',Object.assign({},mealCard('di',dt,5),{t:'Home dinner · light dal rice + methi'}));
+    S('11:00',{t:'PM skincare + weekly clay mask',c:'care',d:skinPM(5)});
+    S('11:20',{t:'Ankle bed mobility + sleep — fixed window',c:'rest',d:'<ul>'+ankleBed+'<li>Consistent wake anchors the nervous system even on weekends</li></ul>'});
+    return{note,slots};
+  }
+  if(day===6){
+    note='Complete rest + Sunday batch prep. No shampoo, no oil, no training, no study guilt. Ankle: circles + P&amp;F still run (daily bookends); optional balance only.';
+    S('9:20',mealCard('bf',dt,6)); if(!planDay(dt))S('9:35',seedCard());
+    S('10:30',{t:'Gentle walk (optional) · diary review',c:'rest',d:'<ul><li>Only if desired · painting or reading otherwise</li></ul>'});
+    if(['aws','sprint'].includes(studyPhase(dt)))S('11:30',{t:'Optional · error-log review'+(studyPhase(dt)==='sprint'&&weekIndex(dt,SPRINT_START)%2===0?' + one case study (30 min)':'')+' · 1 hr',c:'prep',d:'<ul><li>Re-explain each miss in one line</li><li>Note one thing that worked this week</li></ul>'}); // NEW v11
+    S('12:30',{t:'Ankle · optional balance (rest-day dose)',c:'ankle',d:'<ul><li>Standing single-leg balance 20–30 s × 4–5 — optional today per plan (Sunday = ankle rest day)</li></ul>'});
+    S('1:30',mealCard('lu',dt,6));
+    S('3:00',{t:'Sunday batch prep',c:'rest',d:'<ul><li>Ragi ladoos ×14 · boiled eggs ×6 · sprouted moong · pesarattu batter · grind flax</li><li>Soak overnight: almonds 6–8 + methi seeds 1 tsp (separate bowls)</li><li>Palak: buy half now, half mid-week (wilts by day 3)</li></ul>'});
+    S('5:00',{t:'Weekly review · 15 min',c:'rest',d:'<ul><li><b>Log:</b> Saturday weight · workouts /5 active days · study hrs · <b>ankle: balance hold sec + "different" feeling /10 + swelling + pain</b> · cycle phase</li><li>2+ wks stalled weight → recheck portions · missed workouts → shrink, never skip · backlog → cut GenAI first, never DSA</li></ul>'});
+    S('5:30',snack530(dt,6));
+    S('7:30',Object.assign({},mealCard('di',dt,6),{t:'Home dinner · jowar roti + palak dal'}));
+    S('11:00',{t:'PM skincare + early sleep',c:'care',d:skinPM(6)});
+    return{note,slots};
+  }
+
+  note=(A?'<b>Schedule A</b> — light snack → strength → post-workout breakfast. ':'<b>Schedule B</b> — full breakfast → digest → gentle movement. ')+ANKLE_NAME[ap]+'. ';
+  if(ph==='p1')note+=(wk<=2?'Month-1 Week-1 "Reawaken" + deficit starts. Rule: soreness that stops tomorrow\u2019s session = too hard.':'Month-1 progression. Ankle Phase-3 criteria (not vibes) gate the harder moves.');
+  if(ph==='p3')note+='Fitness-dominant: progressive overload logged every session; see the block line in the day note.';
+  { const sp=studyPhase(dt); // NEW v11: study phase line
+    if(sp==='aws')note+=' <b>Study:</b> AWS AIP-C01 week '+weekIndex(dt,AIP_START)+' of 5 (exam Sat Feb 6).';
+    if(sp==='sprint'){const w=weekIndex(dt,SPRINT_START);note+=' <b>Study:</b> skills sprint week '+w+' of 12'+''+'.';} }
+
+  if(A){
+    const pw=preworkCard(dt);
+    S('9:20',pw||{t:'Pre-workout light snack · '+WEEKMEALS[day].pre,c:'meal',d:'<ul><li><b>'+WEEKMEALS[day].pre+'</b></li><li>40-min gap before lifting</li></ul><div class="why">Never train fully fasted — it makes blood sugar harder to manage. The full breakfast comes AFTER the workout.</div>'});
+    S('10:00',fitCard(ph,wk,day,ap));
+    S('10:55',{t:day in HAIR?'Cool shower + hair wash':'Cool shower',c:'care',d:day in HAIR?'<ul><li>Lukewarm only · dry fully</li><li>'+HAIR[day]+'</li></ul>':'<ul><li>Lukewarm only · dry fully</li></ul>'});
+    S('11:20',mealCard('bf',dt,day)); if(!planDay(dt))S('11:35',seedCard());
+    S('12:00',studyCard(ph,wk,day,dt)); // NEW v11: dt passed
+  }else{
+    S('9:20',mealCard('bf',dt,day)); if(!planDay(dt))S('9:35',seedCard());
+    S('9:40',{t:'Eat · rest · digest (60–70 min)',c:'rest',d:'<ul><li>Novel, journal, sit — the fed gap makes 10:30 movement safe</li></ul>'});
+    S('10:30',fitCard(ph,wk,day,ap));
+    S('11:15',{t:'Light freshen up',c:'care',d:'<ul><li>No heavy sweat expected · hair rest day</li></ul>'});
+    S('11:30',studyCard(ph,wk,day,dt)); // NEW v11: dt passed
+  }
+  S('1:15',ankleBalance(ap));
+  S('1:30',mealCard('lu',dt,day));
+  S('2:15',HOBBY);
+  S('2:45',READY);
+  S('3:00',WORKBLOCK);
+  S('5:15',ankleEvening(ap,day));
+  S('5:30',snack530(dt,day));
+  S('7:30',Object.assign({},mealCard('di',dt,day),{t:mealCard('di',dt,day).t.replace('Dinner at work','Dinner break 9:30–10:30')}));
+  windDown(day).forEach(s=>slots.push(s));
+  return{note,slots};
+}
+
+/* ---------- REFERENCE DRAWER CONTENT ---------- */
+const REF={
+skin:{name:'Skincare',html:'<div class="srcnote">Source: Skincare_Schedule.docx — oily, hyperpigmentation-prone · hot, humid climate</div>'
++'<h3>Morning</h3><ol><li>Minimalist Oat Extract Cleanser</li><li>Pat dry</li><li>Minimalist Vitamin C 10% — 2–3 drops — wait 10 min</li><li>Excela Moisturiser</li><li>Derma Co SPF 60 — last step always</li><li>Sebamed Lip Defence SPF 30</li></ol>'
++'<h3>Night — Standard (most nights)</h3><ol><li>Suganda Squalane Cleansing Oil — makeup days only</li><li>CeraVe SA Smoothing Cleanser</li><li>Pat dry</li><li>WildOak Ginseng Toner — wait 2 min (until finished, then skip)</li><li>Niacinamide 10% + Zinc — wait 10 min</li><li>Excela</li></ol>'
++'<h3>Night — Glycolic (1–2 nights/month max: post-travel or bad skin week)</h3><ol><li>Suganda (makeup days)</li><li><b>Minimalist Oat Cleanser</b> — not CeraVe SA tonight</li><li>Pat dry — wait 5 full min, completely dry</li><li>True Therapy Glycolic 10% Toner — cotton pad, avoid eyes + active breakouts — wait 10 min</li><li>COSRX Snail 96 Mucin — stop here. No Excela, no Niacinamide, no WildOak</li><li>Next morning: SPF 60 non-negotiable</li></ol>'
++'<h3>Night — Recovery (snail only)</h3><ol><li>Suganda (makeup days)</li><li>CeraVe SA</li><li>COSRX Snail 96 Mucin — stop here</li></ol>'
++'<h3>Weekly — Clay mask (replaces one standard night)</h3><ol><li>Cleanse as standard</li><li>Kaolin Clay 4% — 10–15 min, rinse</li><li>Niacinamide — wait 10 min</li><li>Excela · No WildOak tonight</li></ol>'
++'<h3>Weekly — Scalp glycolic (separate day from face glycolic)</h3><ol><li>Section dry/slightly damp hair</li><li>Glycolic toner on cotton pad — scalp sections only, not lengths</li><li>5–10 min max → shampoo out → conditioner on lengths only</li></ol>'
++'<h3>Midday</h3><ul><li>No makeup + sweat: Banjara Rose Water mist → pat dry → reapply SPF 60</li><li>Light makeup: Simple Micellar Water 2 passes → SPF 60</li><li>Full makeup: blot sheet → Derma Co Compact Powder SPF 50</li><li>SPF every 2 hrs if outdoors continuously · Lip Defence as needed</li></ul>'
++'<h3>Never combine same night</h3><ul><li>Glycolic + Niacinamide · Glycolic + CeraVe SA · Glycolic + WildOak · Glycolic + Vit C · Clay + Glycolic · Face glycolic + scalp glycolic</li></ul>'
++'<h4>Key notes</h4><ul><li>Waits are critical: Vit C 10 min · Niacinamide 10 min · Glycolic 10 min</li><li>3-month check-in: hyperpigmentation, breakouts, barrier health</li></ul>'},
+hair:{name:'Hair Care',html:'<div class="srcnote">Source: Hair_Care_Protocol_3Month.docx · v2 (Aug 15, 2026) — oil updated to Rosemary + Jojoba + Grapeseed</div>'
++'<h3>Weekly at a glance</h3><table><tr><th>Day</th><th>Routine</th></tr><tr><td>Mon</td><td>Sebamed → conditioner (ends) → optional evening Livon</td></tr><tr><td>Tue</td><td>REST</td></tr><tr><td>Wed</td><td>Nizoral 2% (leave 5 min) → conditioner → optional Livon</td></tr><tr><td>Thu</td><td>REST</td></tr><tr><td>Fri</td><td>Oil at night — 3–4 drops, scalp, 8–12 hrs (doc window 6–8 PM; on office Fridays the 2:35 AM post-shift slot still gives ~9 hrs)</td></tr><tr><td>Sat</td><td>Sebamed → conditioner → Livon on damp ends (weekend ready)</td></tr><tr><td>Sun</td><td>REST — no shampoo, no oil</td></tr></table>'
++'<h3>v2 oil blend (100 ml batch)</h3><ul><li><b>2 mL rosemary essential oil (≈40 drops) + 49 mL jojoba + 49 mL grapeseed</b> = 2% blend</li><li>Dark glass dropper bottle · shake 30 s · rest 24 hrs before first use · patch test inner forearm 24 hrs</li><li>Why: jojoba mimics sebum (prevents rebound oiliness) · grapeseed ultra-light, anti-inflammatory, non-comedogenic · 2% rosemary is the dermatologist-confirmed effective range</li></ul>'
++'<h3>Wash technique (every wash)</h3><ul><li>Warm water shampoo · cool water rinse · pea-size conditioner ends only 2–3 min · cool final rinse · air dry</li></ul>'
++'<h3>Costs</h3><ul><li>Sebamed ₹400/mo · Nizoral ₹350/mo · Soultree ₹50–65/mo · oil blend ₹110–160/mo → total ≈ ₹960–1,015/month</li></ul>'
++'<h3>4-month reassessment (Nov 30, 2026)</h3><table><tr><th>Result</th><th>Action</th></tr><tr><td>50%+ hair-fall reduction</td><td>Continue as-is · next check 6 mo</td></tr><tr><td>30–40%</td><td>Continue + consider WishCare serum (₹350/mo) 3 more months</td></tr><tr><td>&lt;30%</td><td>Escalate: dermatologist for Minoxidil 2% / Spironolactone</td></tr><tr><td>Worsening / irritation</td><td>Troubleshoot immediately (patch-test check incl. grapeseed) · dermatologist if persists</td></tr></table>'
++'<h4>Track weekly</h4><ul><li>Hair-fall (heavy/medium/light) · scalp condition · frizz /10 · side effects · monthly check-ins Aug 31, Sep 30, Oct 31, Nov 30</li></ul>'},
+aws:{name:'AWS AIP-C01',html:'<div class="srcnote">NEW v11 · Source: AWS_AIP-C01_5Week_Plan.md · Jan 4 → exam Sat Feb 6 2027 · SAP-C02 retired Nov 16 2026 (old 9-day plan archived)</div>'
++'<h3>Why AIP-C01, why 5 weeks</h3><ul><li>Builds hands-on GenAI skills on AWS</li><li>~8 hrs/week × 5 = ~40 focused hours + 3 practice exams; 9 days was a cram, 8+ weeks delays the next study block</li><li>SAP-C03 parked for later in 2027</li></ul>'
++'<h3>Exam facts (check before booking)</h3><table><tr><th>Item</th><th>Value</th></tr><tr><td>Pass</td><td>750/1000, compensatory</td></tr><tr><td>Questions</td><td>65 scored + 10 unscored</td></tr><tr><td>Beta format</td><td>85 Q · 204 min · $150 (general-release format may differ)</td></tr><tr><td>Book</td><td>Sat Feb 6, start 11:30 AM–12 PM</td></tr></table>'
++'<h3>Domains</h3><table><tr><th>Domain</th><th>Weight</th><th>Week</th></tr><tr><td>FM integration, data, compliance</td><td>31%</td><td>1–2</td></tr><tr><td>Implementation & integration</td><td>26%</td><td>2</td></tr><tr><td>AI safety, security, governance</td><td>20%</td><td>3</td></tr><tr><td>Efficiency & optimization</td><td>12%</td><td>3</td></tr><tr><td>Testing & troubleshooting</td><td>11%</td><td>4</td></tr></table>'
++'<h3>Hours</h3><ul><li>Mon/Wed/Fri 1:00–2:15 PM: 50 min AIP + 25 min DSA</li><li>Tue/Thu 12:30–2:15 PM: 80 min AIP + 25 min DSA</li><li>Sat 3:00–6:15 PM: 3 hrs (practice exams wks 3–4)</li><li>Sun 12:30–1:30 PM: error-log review</li></ul>'
++'<h3>Gates</h3><ul><li>Sun Jan 31: ≥75% on practice exam 2 keeps Feb 6 · &lt;70% move 1 week</li><li>Week 5: practice exam 3 in two timed halves (Tue + Thu)</li></ul>'
++'<h3>Pacing</h3><ul><li>First pass with ~30 min left · FLAG→SKIP→RETURN past ~3 min · count required answers on multi-response</li></ul>'},
+
+meals:{name:'Meals & Macros',html:'<div class="srcnote">Source: 3-Month Meal Plan (3month_meal_plan.html) — supersedes the old weekly grid · Day 1 = Aug 17, 2026 · Day 91 = Nov 15, 2026</div>'
++'<p style="color:var(--text);margin-bottom:10px">This is now the live source for breakfast/lunch/dinner/snack in the schedule above — 91 unique day-by-day combos, no repeat within a month. Push <code>3month_meal_plan.html</code> into the repo alongside this schedule to open the full day-by-day table directly.</p>'
++'<h3>Daily rules (all 91 days)</h3><ul><li>Almond milk (unsweetened) only — no dairy milk, no almond milk (soy chunks are fine) (yogurt 3 tbsp/meal still used, not counted as dairy)</li><li>Ghee max 1 tsp/day, lunch tadka only · dinner uses ½ tsp groundnut oil instead</li><li>No upma anywhere, in any form</li><li>Brown rice is the only rice — no millet substitution (basmati only for Sat biryani/fried-rice specials)</li><li>Roti = jowar roti ×2 or whole-wheat chapathi ×2 only</li><li>Lunch carries 2 boiled eggs (added after a macro check showed the day running ~20–25 g short of 85–95 g protein target)</li><li>Sprouts + 1 fruit + 6–8 soaked almonds + 3 soaked walnuts — every day\u2019s snack, no exceptions</li><li>Tea/coffee gap now 30 min after meals (relaxed from 60 — iron levels improved)</li><li>Lunch + dinner share the same cooked curry — ~47% of days use soy chunks (nutrela) instead of dal for higher protein density</li></ul>'
++'<h3>Iron-focus day</h3><ul><li><b>Wednesday only</b> 🔴 — deliberate iron-stacking. All other days: iron comes from background foods (dal, eggs, oats, seeds) with no extra stacking.</li></ul>'
++'<h3>Egg cap</h3><ul><li>2–3 eggs/day, shown in each day\u2019s header. Soy-chunks days = 2 eggs · dal days = 3 eggs (dal is less protein-dense, extra egg compensates).</li></ul>'
++'<h3>Morning drink — cycle-synced (computed live, not fixed per day)</h3><ul><li><b>Menstruation:</b> Ajwain + ginger water, fixed every day (cramp relief takes priority)</li><li><b>Follicular + Ovulation:</b> 6-drink rotation — Warm lemon → Jeera → Methi seed → Amla juice → Spearmint → Hibiscus, position advances daily and doesn\u2019t reset each cycle</li><li><b>Luteal:</b> same 6-drink rotation, except every 3rd day (by absolute day count) swaps to Ashwagandha warm water (in almond milk) for cortisol support</li></ul>'
++'<h3>Seed cycling — corrected grouping</h3><ul><li><b>Menstruation + Follicular + Ovulation:</b> 1 tbsp flaxseed + 1 tbsp pumpkin seeds, daily in breakfast</li><li><b>Luteal only:</b> 1 tbsp sesame + 1 tbsp sunflower seeds</li><li>(Note: earlier versions of this schedule incorrectly grouped ovulation with luteal for seed cycling — this is now fixed to match the source plan\u2019s explicit grouping.)</li></ul>'
++'<h3>Fruit — weekly rotation, cycle-synced</h3><ul><li><b>Menstruation:</b> guava every day (highest Vit C, maximises iron absorption when needed most)</li><li><b>Otherwise:</b> 6-fruit pool rotates weekly (not daily) — guava → apple → pear → fresh amla → pomegranate → orange</li></ul>'
++'<h3>Schedule A vs B breakfast structure</h3><ul><li><b>Sch A (Mon/Wed/Fri):</b> pre-workout snack at 9:20 AM (dashed box) + full post-workout breakfast at 11:20 AM</li><li><b>Sch B (Tue/Thu/Sat/Sun):</b> single full breakfast at 9:20 AM, exercise follows at 10:30 AM after digestion rest</li></ul>'
++'<h3>Portion anchors</h3><ul><li>¾ c grain ≈ 140 g cooked · ½ c dal ≈ 120 g cooked · 2 medium roti/chapathi ≈ 60 g dry flour · yogurt 3 tbsp ≈ 45 g</li></ul>'
++'<h3>Cycle phase overlay (layered on top of the day\u2019s listed meals)</h3><ul><li><b>Menstruation:</b> extra lemon on iron meals · amla juice even on non-iron days · swap dinner grain to ragi roti if possible · avoid salty/spicy + caffeine + large yogurt portions</li><li><b>Follicular:</b> spearmint 2 cups · add cruciferous veg to lunches missing it · tofu 2–3×/week at dinner · best phase for heavier strength + trying new meals</li><li><b>Ovulation:</b> turmeric + black pepper on cooked dishes · zinc focus (pumpkin+sesame in oats) · raw salad up to 1 c at dinner · avoid refined sugar + excess caffeine</li><li><b>Luteal:</b> extra protein at breakfast (2 eggs on A pre-workout days) · extra magnesium (pumpkin seeds in snack) · reduce salt + total carbs slightly (IR peaks) · swap sugar cravings for ragi ladoo/dates+nuts</li></ul>'
++'<div class="alt">Because cycle length varies, phases can\u2019t be pre-mapped to fixed calendar dates. The schedule above uses whichever phase chip you select, not a fixed day-count — match it to your tracking app (Clue/Flo) each day.</div>'},
+life:{name:'Lifestyle Daily',html:'<div class="srcnote">Source: Lifestyle Plan — two morning variants; rest of day fixed</div>'
++'<h3>Shift: 5 PM – 2 AM (from Dec 30 2026). Wake 10:00 AM assumed, 7¼ hrs sleep.</h3><p class="alt">Weekdays: everything before lunch moves 1 hour later; work-related items move 2 hours later; wind-down moves 1 hour later. Weekends move 1 hour later all day. Change SHIFT rules in the script if your break times differ.</p>'
++'<h3>Schedule A — strength days (Mon/Wed/Fri)</h3><table><tr><th>Time</th><th>Block</th></tr><tr><td>10:00</td><td>Wake + morning drink · sunlight · light stretch</td></tr><tr><td>10:20</td><td>Light snack (~150–230 kcal)</td></tr><tr><td>11:00</td><td>Strength 45–50 min (40-min gap after snack is safe)</td></tr><tr><td>11:55</td><td>Cool shower</td></tr><tr><td>12:20 PM</td><td>FULL breakfast post-workout</td></tr><tr><td>1:00</td><td>Study</td></tr></table>'
++'<h3>Schedule B — yoga/walk days (Tue/Thu/Sat/Sun)</h3><table><tr><th>Time</th><th>Block</th></tr><tr><td>10:00</td><td>Wake + morning drink</td></tr><tr><td>10:20</td><td>Full breakfast</td></tr><tr><td>10:20–11:30</td><td>Eat, rest, digest (60–70 min gap)</td></tr><tr><td>11:30</td><td>Yoga / walk / dance 30–40 min</td></tr><tr><td>12:15 PM</td><td>Light freshen up</td></tr><tr><td>12:30</td><td>Study</td></tr></table>'
++'<h3>Rest of every day (weekdays)</h3><table><tr><th>Time</th><th>Block</th></tr><tr><td>2:30 PM</td><td>Lunch · biggest meal · no tea/coffee 1 hr after</td></tr><tr><td>3:15</td><td>Hobby or short walk · pre-work anxiety buffer</td></tr><tr><td>4:15</td><td>Get ready · pack dinner · 4-7-8 breathing</td></tr><tr><td>5:00</td><td>Work · cold water bottle 2–3 L</td></tr><tr><td>7:30</td><td>Snack + protein shake</td></tr><tr><td>9:30</td><td>Dinner break (1 hr) · step outside · tulsi/chamomile after</td></tr><tr><td>10:30</td><td>Back to work · no caffeine from here (last caffeine about 8:45 PM, six hours before sleep)</td></tr><tr><td>2:00 AM</td><td>Work ends · optional seed snack</td></tr><tr><td>2:10</td><td>PM skincare</td></tr><tr><td>2:25</td><td>Diary + ankle bed mobility</td></tr><tr><td>2:45</td><td>Sleep · 7¼ hrs · cool room</td></tr></table>'
++'<h3>Weekly workout pattern</h3><ul><li>Mon lower · Tue restorative yoga · Wed upper+core · Thu walk · Fri full-body circuit · Sat dance/vinyasa · Sun rest</li><li>Never train fully fasted · avoid hot/humid · avoid HIIT (cortisol) · strength = primary IR intervention (4–6 wks to effect)</li></ul>'
++'<h3>Daily pillars</h3><ul><li>Iron-rich foods paired with vitamin C · no tea/coffee ±1 hr of meals</li><li>Cool room · lukewarm showers · cotton</li><li>4-7-8 breathing before work · diary nightly · consistent wake time</li><li>Check with a professional before adding any supplement</li></ul>'},
+workout:{name:'Workout Month-1',html:'<div class="srcnote">Source: Month 1 Workout Plan — Reawaken → Foundation → Build → Full programme</div>'
++'<h3>Week 1 · Reawaken (15–25 min · 3/10 · no equipment)</h3><ul><li>Mon walk 20 + 4-7-8 · Tue mobility (cat-cow, child\u2019s pose, hip circles, ankle rolls) · Wed gentle yoga 20 · Thu walk 25 + calf raises · Fri full-body stretch · Sat longer walk 25 · Sun rest + diary</li><li>Rule: soreness that stops tomorrow\u2019s session = too hard. feel energised after, not depleted.</li></ul>'
++'<h3>Week 2 · Foundation (25–35 min · 4/10 · bodyweight)</h3><ul><li>Mon lower (squats 3×10, bridge 3×12, calf 2×15, wall sit) · Tue yoga + Nadi Shodhana · Wed upper+core (wall push-up, dead bug, superman) · Thu walk 30 · Fri full body · Sat yin yoga · Sun rest</li><li>Rule: 3 s down, pause, 2 s up. Tempo is the training tool, not load.</li></ul>'
++'<h3>Week 3 · Build (35–45 min · 5–6/10 · loop band)</h3><ul><li>Mon lower+band (band squat, slider hamstring curl, lateral walks, single-leg bridge) · Tue strength yoga · Wed upper+band (knee push-up, pull-apart, plank, band OHP) · Thu incline walk · Fri circuit ×3 · Sat restorative + yoga nidra · Sun rest</li><li>Buy loop band ₹200–400 · mild burn on last rep = target</li></ul>'
++'<h3>Week 4 · Full programme (40–50 min · 6–7/10 · 2–4 kg dumbbells)</h3><ul><li>Mon lower+DB (goblet squat, slider hamstring curl, reverse lunge, band bridge, slow calf) · Tue full yoga · Wed upper+DB (push-up, seated press, one-arm row (hand on a bench), plank, slow dead bug) · Thu power walk · Fri circuit wk4 · Sat flow + Nadi Shodhana · Sun rest + month review</li><li>Rule: start 2 kg — lighter than you think. Perfect form now = safe overload in Month 2.</li></ul>'},
+grocery:{name:'Grocery List',html:'<div class="srcnote">Source: Weekly Grocery List — 62 items · 7 categories · veg+egg · Telugu</div>'
++'<h3>Grains &amp; millets (8)</h3><ul><li>Rolled oats 500 g · ragi flour 500 g · brown rice 1 kg · jowar 500 g · bajra 250 g · samai 250 g · atta 500 g · ragi-jaggery-sesame ladoo batch ×14 (Sunday prep)</li></ul>'
++'<h3>Lentils (7)</h3><ul><li>Toor 500 g · moong dal 250 g · green moong 250 g · chana dal 250 g · rajma 250 g · kala chana 250 g · masoor 250 g</li></ul>'
++'<h3>Produce (20)</h3><ul><li>Palak 400 g (buy twice — wilts) · methi 2 bunches · gongura · drumstick 4–5 · tomatoes 1 kg · onions · garlic · ginger · brinjal 2 · capsicum 2 · carrots 4 · cucumber 4 · beans 200 g · curry leaves · chillies · lemon 6–8 · guava 4–5 · apple/pear 4–5 · amla 6–8 · coconut ½</li></ul>'
++'<h3>Eggs &amp; dairy (3)</h3><ul><li>Eggs 18–21 · yogurt 1 L · ghee 100 g</li></ul>'
++'<h3>Seeds &amp; nuts (10)</h3><ul><li>Pumpkin 200 g · sesame 200 g · flax 150 g · sunflower 100 g · almonds 200 g · walnuts 100 g · roasted chana 300 g · groundnuts 200 g · jaggery 150 g · dates ~12</li></ul>'
++'<h3>Spices &amp; pantry (13)</h3><ul><li>Mustard · jeera · turmeric · coriander · chilli powder · ajwain · hing · pepper · tamarind · coconut/groundnut oil 500 ml · nutritional yeast · amla powder · urad dal</li></ul>'
++'<h3>Drinks &amp; herbs (7)</h3><ul><li>Spearmint 50 g · methi seeds 100 g · tulsi · chamomile · ashwagandha KSM-66 (check with a professional first) · amla juice 500 ml · green tea (max 1 cup, before 2 PM, not near meals)</li></ul>'
++'<h3>Prep notes</h3><ul><li>Sunday batch: ladoos ×14, boiled eggs ×6, sprouted moong, pesarattu batter · soak almonds + methi nightly · grind flax weekly (fridge) · cast-iron kadai for iron dishes · millets: Namdhari\u2019s, Ratnadeep, local kirana</li></ul>'},
+};
+
+/* ---------- RENDER ---------- */
+let curWeek=0,curDay=0;
+const wkStart=w=>new Date(START.getTime()+w*6048e5);
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function render(){
+  const s=wkStart(curWeek),e=new Date(s.getTime()+5184e5);
+  document.getElementById('wkLabel').textContent='Week '+(curWeek+1)+' · '+fmt(s)+' – '+fmt(e);
+  const ph=phaseOf(new Date(s.getTime()+3*864e5));let meta=PHASE_META[ph];
+  { const sp=studyPhase(new Date(s.getTime()+3*864e5)); // NEW v11: 2027 header labels
+    const lab={pre:'FITNESS B0 · SET UP AWS',aws:'FITNESS + AWS AIP-C01',gap:'FITNESS + AWS AIP-C01',sprint:'FITNESS + SKILLS SPRINT',post:'FITNESS + MAINTENANCE STUDY'}[sp];
+    if(lab)meta=[lab,meta[1]]; }
+  const pl=document.getElementById('phLabel');pl.textContent=meta[0];pl.className='ph '+meta[1];
+  const tabs=document.getElementById('dayTabs');tabs.innerHTML='';
+  for(let i=0;i<7;i++){const d=new Date(s.getTime()+i*864e5);
+    const b=document.createElement('button');b.className='daytab'+(i===curDay?' active':'');
+    const sched=(ph!=='p0'&&(i===0||i===2||i===4))?'A':(ph!=='p0'?'B':'');
+    b.innerHTML='<div class="d">'+DAYS[i]+'</div><div class="n">'+d.getDate()+'</div><div class="s">'+sched+'</div>';
+    b.onclick=()=>{curDay=i;render();};tabs.appendChild(b);}
+  const dt=new Date(s.getTime()+curDay*864e5),res=buildDay(dt);
+  const _blk=blockOf(dt); // NEW v6: nutrition/training block line
+  const _pdn=planDayNo(dt); // NEW v7: plan day counter
+  const _pill=pillNote(dt); // NEW v9
+  document.getElementById('dayNote').innerHTML=(_pill?_pill+'<br>':'')+(_pdn>=1?'<b>Day '+_pdn+' of the plan</b> · week '+(Math.floor((_pdn-1)/7)+1)+'<br>':'<i>Before the plan start (Dec 30 2026)</i><br>')+(_blk?'<span style="color:var(--drink)">🎯 '+blockNutritionLine(_blk)+'</span><br>':'')+res.note+'<br><span style="color:var(--drink)">Cycle: '+CYCNAME[cyc]+' — drink + seeds + meal picks follow it. Tap chips above to switch. · ☰ Plans = original docs.</span>';
+  const tl=document.getElementById('tl');tl.innerHTML='';
+  shiftSlots(res.slots,dt).forEach(pair=>{ // NEW v10: shifted times
+    const time=pair[0],card=pair[1];
+    const row=document.createElement('div');row.className='slot';
+    row.innerHTML='<div class="time">'+time+'</div><details class="card '+card.c+'"><summary><span class="t">'+card.t+'</span><span class="tag">'+card.c+'</span><span class="chev">›</span></summary><div class="detail">'+card.d+'</div></details>';
+    if(card.c==='meal'&&_blk)card.d+='<div class="alt">🎯 '+_blk.name+': '+_blk.kcal+' kcal/day, protein '+_blk.pro+'. Hit protein first at every meal; scale grain portions down before protein (see Roadmap tab).</div>'; // NEW v6
+    tl.appendChild(row);});
+}
+/* drawer */
+const dtabs=document.getElementById('dtabs'),dcontent=document.getElementById('dcontent');
+let curRef='skin';
+function renderDrawer(){
+  dtabs.innerHTML='';
+  Object.keys(REF).forEach(k=>{
+    const b=document.createElement('button');b.className='dtab'+(k===curRef?' active':'');
+    b.textContent=REF[k].name;b.onclick=()=>{curRef=k;renderDrawer();};dtabs.appendChild(b);});
+  dcontent.innerHTML=REF[curRef].html;dcontent.scrollTop=0;
+}
+document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').classList.add('open');renderDrawer();};
+if(document.getElementById('openRec'))document.getElementById('openRec').onclick=e=>{e.preventDefault();curRef='records';document.getElementById('drawer').classList.add('open');renderDrawer();}; // NEW v5
+document.getElementById('closeD').onclick=()=>document.getElementById('drawer').classList.remove('open');
+document.querySelectorAll('.pchip').forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll('.pchip').forEach(c=>c.classList.remove('active'));
+  ch.classList.add('active');cyc=ch.dataset.p;render();});
+(()=>{const c=defaultCycle(new Date());cyc=c;document.querySelectorAll('.pchip').forEach(x=>x.classList.toggle('active',x.dataset.p===c));})(); // NEW v9
+document.getElementById('prevW').onclick=()=>{if(curWeek>PLAN_START_WEEK) /* NEW v7 */{curWeek--;render();}};
+document.getElementById('nextW').onclick=()=>{if(curWeek<TOTAL_WEEKS-1){curWeek++;render();}};
+(()=>{const now=new Date();const diff=Math.floor((now-START)/864e5);
+if(diff>=0&&diff<TOTAL_WEEKS*7){curWeek=Math.max(PLAN_START_WEEK,Math.floor(diff/7));curDay=diff%7;}
+else{curWeek=PLAN_START_WEEK;curDay=PLAN_START.getDay()===0?6:PLAN_START.getDay()-1;} /* NEW v7 */})();
+render();
+</script>
+</body>
+</html>
