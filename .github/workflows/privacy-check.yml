@@ -1,0 +1,16 @@
+# Alerts on any push that adds a blocked term. It cannot stop the push itself.
+name: Privacy check
+on:
+  push:
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scan public files
+        env:
+          PERSONAL_PATTERNS: ${{ secrets.PERSONAL_PATTERNS }}
+        run: python3 .github/scripts/check_personal_details.py
