@@ -1,5 +1,7 @@
 # AWS Certified Generative AI Developer – Professional (AIP-C01) · 5-Week Plan
 
+> **Runs in parallel.** The master schedule reserves no time for this plan; fit its hours in yourself.
+
 **Dates:** Mon Jan 4 → **Sat Feb 6 2027** (exam day) · all times IST
 **Replaces:** `AWS_SAP-C02_9Day_Plan.md`. AWS retired SAP-C02 on Nov 16 2026, so that plan is archived.
 
@@ -46,7 +48,7 @@
 | Sat | 3:00–6:15 PM, after the 2:30 lunch (replaces the hobby and behavioral slots for 5 weeks) | about 3 hrs; practice-exam Saturdays run to 6:25 PM, then the 6:30 snack | — |
 | Sun | 12:30–1:30 PM | 1 hr error-log review | Rest of the day stays rest and batch prep |
 
-**About 8 hours a week on AIP-C01, plus about 2 hours of DSA maintenance.** The next study block starts Feb 8.
+**About 8 hours a week on AIP-C01, plus about 2 hours of DSA maintenance.**
 
 ---
 
