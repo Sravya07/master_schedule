@@ -15,6 +15,8 @@ A single-page, day-by-day planner for a **5 PM – 2 AM night shift (IST)**: sle
 | [Balanced_Week_Menu.md](Balanced_Week_Menu.md) | 7-day menu with estimated macros per meal |
 | [Morning_Drinks_and_Sprouts_Prep.md](Morning_Drinks_and_Sprouts_Prep.md) | How to make the morning drinks and sprouts |
 | [AWS_AIP-C01_5Week_Plan.md](AWS_AIP-C01_5Week_Plan.md) | 5-week plan for the AWS Certified Generative AI Developer – Professional exam |
+| [Roadmap.md](Roadmap.md) | Long-range fitness roadmap in blocks |
+| [Interview_Prep.md](Interview_Prep.md) | 12-week senior GenAI interview sprint |
 
 ## The day at a glance
 
