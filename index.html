@@ -412,7 +412,7 @@ const SD_TOPICS=[];
 function awsCard(dt,slot){return studyCard2027(PLAN_START,0,true);}
 
 /* ============ NEW v11: 2027 study plan (AIP-C01 → senior GenAI interview sprint) ============ */
-/* Mirrors AWS_AIP-C01_5Week_Plan.md and Interview_Prep.md. Old studyCard/awsCard stay for dates before Dec 30 2026. */
+/* Mirrors AWS_AIP-C01_5Week_Plan.md and Interview_Prep_GenAI_Senior_2027.md. Old studyCard/awsCard stay for dates before Dec 30 2026. */
 // NEW v12: interview sprint starts Jan 4; AWS prep is tracked only in its own doc
 const SPRINT_START=new Date(2027,0,4), SPRINT_END=new Date(2027,2,28);
 function studyPhase(d){
@@ -430,7 +430,7 @@ function sprintCard(dt,day,A){
   const coding=(day===4)?'<b>45 min AI-assisted codebase drill</b> — 10 min read without AI · 25 min task with narrow prompts · 10 min explain what the AI got wrong':'<b>45 min coding, NO AI</b> — '+SPRINT_DSA[w-1]+' · speak 5 min before coding · 1 new + 1 error-log redo';
   const second={0:'<b>30 min system design</b> — '+SPRINT_SD[w-1],2:'<b>30 min system design</b> — '+SPRINT_SD[w-1],4:'<b>30 min GenAI depth</b> — explain one topic out loud in 2 min (RAG failure modes, agents, evals, serving, safety)',1:'<b>60 min LLM system design</b> — '+SPRINT_SD[w-1]+' · end with cost, latency, failure modes, evaluation',3:'<b>60 min communication practice</b> — explain one system you built in 20 min; tighten one story (outcome + real numbers)'}[day];
   const gate=SPRINT_GATES[w]?'<div class="alt"><b>Week '+w+':</b> '+SPRINT_GATES[w]+'</div>':'';
-  return{t:'Interview sprint · week '+w+' of 12 · '+(day===4?'AI-assisted drill':'coding (no AI)')+' + '+({0:'design',2:'design',4:'GenAI',1:'LLM design',3:'stories'}[day]),c:'prep',d:'<ul><li>'+coding+'</li><li>'+second+'</li></ul>'+gate+'<div class="why">Skills sprint · 12 weeks.</div>'};
+  return{t:'Interview sprint · week '+w+' of 12 · '+(day===4?'AI-assisted drill':'coding (no AI)')+' + '+({0:'design',2:'design',4:'GenAI',1:'LLM design',3:'stories'}[day]),c:'prep',d:'<ul><li>'+coding+'</li><li>'+second+'</li></ul>'+gate+'<div class="why">Senior GenAI engineer track. Plan: Interview_Prep_GenAI_Senior_2027.md (☰ Plans → Interview Prep).</div>'};
 }
 function studyCard2027(dt,day,A){
   const sp=studyPhase(dt);

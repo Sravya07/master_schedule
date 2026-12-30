@@ -1,6 +1,6 @@
 # Master Schedule · from Dec 30 2026
 **All times IST · Work: 5 PM – 2 AM (night shift)**
-**Live version:** `index.html` (day-by-day, cycle-synced). This doc is the readable summary.
+**Live version:** `../index.html` (day-by-day, cycle-synced). This doc is the readable summary.
 
 ---
 
@@ -77,7 +77,7 @@
 ## Current phases (Jan – Mar 2027)
 | Phase | Dates | Study block holds | Plan doc |
 |---|---|---|---|
-| **Interview prep** | Jan 4 – Mar 28 | Coding · system design · GenAI · behavioral | `Interview_Prep.md` |
+| **Interview prep** | Jan 4 – Mar 28 | Coding · system design · GenAI · behavioral | `Interview_Prep_GenAI_Senior_2027.md` |
 | **Fitness & nutrition block B0 → B1** | Dec 30 – Jan 31 → Feb – Apr | 1,650 kcal · protein 95–110 g | `Balanced_Week_Menu.md` |
 
 ---
